@@ -60,18 +60,21 @@ h2{font-family:var(--f-display);font-weight:600;font-size:17px;margin:0}
 .stat .l{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .progress{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin:0 0 14px}
 .progress[hidden]{display:none}
-.spine{margin:2px 0 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px 8px}
-.spine svg{display:block;width:100%;height:auto;shape-rendering:crispEdges;image-rendering:pixelated}
-.spine .cap{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
-.spine .cap b{color:var(--fg);font-weight:600}
-.spine .off{fill:var(--line)}.spine .on{fill:var(--clinic)}.spine .disc{fill:var(--surface-2)}.spine .disc.on{fill:var(--clinic-soft)}
-.spine .now{animation:sp-blink 1s steps(2,start) infinite}
-.spine .skull.on{fill:var(--c-recall)}.spine .eye{fill:var(--surface)}.spine .hi{fill:#fff;opacity:.28}
-.spine .spark{fill:var(--clinic);opacity:0}.spine.full .spark{animation:sp-spark 1.2s steps(3) infinite}
+.spine{margin:2px 0 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:14px}
+.spine svg{display:block;flex:none;width:60px;height:auto;shape-rendering:crispEdges;image-rendering:pixelated}
+.spine .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.spine .cap{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.spine .cap b{color:var(--fg);font-weight:600;font-size:14px}
+.spine .segs{display:flex;gap:3px}.spine .segs i{flex:1;height:8px;background:var(--line)}.spine .segs i.on{background:var(--good)}
+.spine .pot{fill:var(--clinic)}.spine .rim{fill:color-mix(in srgb,var(--clinic) 70%,#000)}.spine .soil{fill:color-mix(in srgb,var(--clinic) 35%,#3a2a1a)}
+.spine .stem{fill:var(--good)}.spine .leaf{fill:color-mix(in srgb,var(--good) 80%,#fff)}.spine .seed{fill:color-mix(in srgb,var(--clinic) 50%,#5a3a1a)}
+.spine .petal{fill:var(--again)}.spine .core{fill:#F2C94C}.spine .bud{fill:color-mix(in srgb,var(--again) 70%,var(--good))}
+.spine .spark{fill:#F2C94C;opacity:0}.spine.full .spark{animation:sp-spark 1.2s steps(3) infinite}
 .spine.full .spark:nth-of-type(2n){animation-delay:.4s}
-@keyframes sp-blink{to{fill:var(--line)}}
+.spine .grow{animation:sp-pop .5s steps(3)}
 @keyframes sp-spark{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.spine .now,.spine.full .spark{animation:none}.spine.full .spark{opacity:1}}
+@keyframes sp-pop{from{opacity:.2}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.spine.full .spark,.spine .grow{animation:none}.spine.full .spark{opacity:1}}
 .progress i{display:block;height:100%;background:var(--fg);transition:width .3s}
 
 .card{position:relative;background:var(--surface);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--line)}
@@ -662,35 +665,32 @@ rating: incorrect = again, partial = hard, correct = good, correct and complete 
   if(answerGrade===g&&cur&&cur.id===f.id&&shown)renderStudy();
 }
 
-/* ---------- pixel spine: today's progress, sacrum to skull ---------- */
-const SPINE=[..."LLLLL"].map((_,i)=>["L"+(5-i),4]).concat([...Array(12)].map((_,i)=>["T"+(12-i),3]),[...Array(7)].map((_,i)=>["C"+(7-i),2]));
-const SKULL=["...######...",".##########.","############","############","#######..###","#######..###","############",".#########..","..#.#.#.#...","..########..","...######..."];
-const SACRUM=["#######",".######",".#####.","..####.","..###..","...##..","...#..."];
+/* ---------- pixel plant: today's progress, seed to bloom ---------- */
+let lastStem=-1;
 function renderSpine(done,left){
   const el=$("#spine");if(!el)return;
   if(!facts.size){el.hidden=true;return}el.hidden=false;
-  const total=done+left,frac=total?done/total:0,lit=Math.round(frac*SPINE.length),full=total>0&&left===0;
-  const U=2;let x=0,r="";
-  const px=(cx,cy,w,h,c,st)=>{r+=`<rect x="${cx*U}" y="${cy*U}" width="${w*U}" height="${h*U}" class="${c}"${st?` style="${st}"`:""}/>`};
-  const bm=(x0,y0,rows,c,st)=>rows.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==="#")px(x0+i,y0+j,1,1,c,st)}));
-  const tint=i=>`fill:color-mix(in srgb,var(--c-recall) ${Math.round(i/(SPINE.length-1)*70)}%,var(--clinic))`;
-  bm(0,8,SACRUM,done>0?"on":"off",done>0?tint(0):"");x=8;
-  SPINE.forEach(([name,hgt],i)=>{
-    const on=i<lit,now=!full&&i===lit&&total>0,c=on?"on":"off"+(now?" now":""),st=on?tint(i):"";
-    px(x,13-Math.min(hgt,3),1,Math.min(hgt,3),"disc"+(on?" on":""));x+=1;
-    const top=13-hgt;
-    px(x,top,4,hgt,c,st);if(on)px(x,top,4,1,"hi");      // body with a highlight
-    px(x+1,top-2,2,2,c,st);                               // pedicle and lamina
-    px(x+2,top-4,1,2,c,st);px(x+1,top-5,1,1,c,st);         // spinous process, angled down toward the tail
-    x+=4;});
-  px(x,10,1,3,"disc"+(full?" on":""));x+=1;
-  bm(x,2,SKULL,"skull "+(full?"on":"off"));px(x+7,6,2,2,"eye");
-  [[x+13,1],[x+14,6],[x+13,12],[x-1,0]].forEach(([a,b])=>px(a,b,1,1,"spark"));
-  const W=(x+15)*U,H=16*U;
-  const at=full?"Full spine":lit===0?(total?"Start at L5":"Nothing due"):"Up to "+SPINE[lit-1][0];
+  const total=done+left,frac=total?done/total:0,full=total>0&&left===0;
+  const U=3,MAX=12;let r="";const px=(x,y,w,h,c)=>{r+=`<rect x="${x*U}" y="${y*U}" width="${w*U}" height="${h*U}" class="${c}"/>`};
+  const h=full?MAX:Math.round(frac*(MAX-1)),top=15-h;
+  // pot and soil
+  px(2,16,11,1,"rim");px(3,17,9,1,"pot");px(3,18,9,1,"pot");px(4,19,7,1,"pot");px(4,20,7,1,"pot");px(5,21,5,1,"rim");px(3,15,9,1,"soil");
+  if(h===0){px(7,14,1,1,"seed");px(6,14,1,1,"seed")}
+  else{
+    px(7,top,1,h,"stem"+(h!==lastStem&&lastStem>=0?" grow":""));
+    // leaves appear as the stem passes them, alternating sides
+    [[2,-1],[4,1],[6,-1],[8,1],[10,-1]].forEach(([at,side])=>{if(h>at){const y=15-at;
+      if(side<0){px(6,y,1,1,"leaf");px(4,y-1,2,1,"leaf");px(3,y-2,2,1,"leaf")}else{px(8,y,1,1,"leaf");px(9,y-1,2,1,"leaf");px(10,y-2,2,1,"leaf")}}});
+    if(full){px(6,top-3,3,1,"petal");px(5,top-2,1,3,"petal");px(9,top-2,1,3,"petal");px(6,top,3,1,"petal");px(6,top-2,3,2,"core");
+      [[1,1],[13,3],[2,8],[12,9]].forEach(([a,b])=>px(a,b,1,1,"spark"))}
+    else if(frac>=.75){px(7,top-2,1,2,"bud");px(6,top-1,1,1,"bud");px(8,top-1,1,1,"bud")}
+  }
+  lastStem=h;
+  const stage=full?"In bloom":!total?"Nothing due":done===0?"Seed planted":frac<.25?"Sprouting":frac<.5?"Growing":frac<.75?"Leafing out":"Budding";
+  const n=Math.min(Math.max(total,1),12),on=total?Math.round(frac*n):0;
   el.className="spine"+(full?" full":"");
-  el.setAttribute("aria-label",`Today's progress: ${done} of ${total} cards. ${at}.`);
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${r}</svg><div class="cap"><span><b>${esc(at)}</b>${full?" · done for today":""}</span><span>${done} of ${total}</span></div>`;
+  el.setAttribute("aria-label",`Today's progress: ${done} of ${total} cards. ${stage}.`);
+  el.innerHTML=`<svg viewBox="0 0 ${15*U} ${22*U}" aria-hidden="true">${r}</svg><div class="info"><div class="cap"><b>${esc(stage)}</b><span>${done} of ${total}</span></div><div class="segs">${Array.from({length:n},(_,i)=>`<i class="${i<on?"on":""}"></i>`).join("")}</div><div class="cap"><span>${full?"Done for today. Come back tomorrow.":total?(left===1?"1 card to go":left+" cards to go"):"No cards due right now"}</span></div></div>`;
 }
 
 /* ---------- study view ---------- */
