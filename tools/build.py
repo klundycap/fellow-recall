@@ -74,16 +74,31 @@ self.addEventListener("fetch",e=>{
   }
 });
 '''%(VERSION,VERSION,VERSION))
-# icons: two offset cards, blue recall + amber clinic
+# icons: a curved pixel spine lit from amber (base) to blue (top), with a spark above; deep navy, matching the progress art
 def icon(size,maskable=False):
-    S=size*4;im=Image.new("RGBA",(S,S),(61,71,217,255) if maskable else (0,0,0,0));d=ImageDraw.Draw(im)
-    if not maskable:d.rounded_rectangle([0,0,S-1,S-1],radius=int(S*.22),fill=(61,71,217,255))
-    k=0.78 if maskable else 1.0
-    def box(x0,y0,x1,y1):c=S/2;return [c+(x0*S-c)*k,c+(y0*S-c)*k,c+(x1*S-c)*k,c+(y1*S-c)*k]
-    d.rounded_rectangle(box(.30,.20,.80,.70),radius=int(S*.06*k),fill=(240,163,90,255))
-    d.rounded_rectangle(box(.20,.30,.70,.80),radius=int(S*.06*k),fill=(255,255,255,255))
-    d.rounded_rectangle(box(.27,.43,.60,.48),radius=int(S*.02*k),fill=(61,71,217,255))
-    d.rounded_rectangle(box(.27,.55,.53,.60),radius=int(S*.02*k),fill=(180,186,240,255))
+    G=32;BG=(20,26,36,255)
+    px={}
+    def mix(a,b,t):return tuple(round(a[k]+(b[k]-a[k])*t) for k in range(3))+(255,)
+    BLUE=(124,132,242);AMBER=(240,163,90)
+    curve=[1,0,0,1,2,2,1,0]          # gentle cervical lordosis, thoracic kyphosis, lumbar lordosis (top to bottom)
+    n=len(curve)
+    for v,dx in enumerate(curve):
+        y=5+v*3;c=mix(BLUE,AMBER,v/(n-1));hi=mix(c[:3],(255,255,255),.4)
+        w=5+(v*3)//n                  # vertebrae grow toward the lumbar spine
+        x0=16-w//2+dx-1
+        for x in range(x0,x0+w):px[(x,y)]=hi;px[(x,y+1)]=c
+        px[(x0-1,y+1)]=c;px[(x0-2,y+2)]=c   # spinous process
+    # sacrum and coccyx
+    yb=5+n*3;dx=curve[-1]
+    for j,(a,w) in enumerate([(0,8),(1,6),(2,4),(3,2),(3,1)]):
+        for x in range(16-4+dx-1+a,16-4+dx-1+a+w):px[(x,yb+j)]=AMBER+(255,)
+    for (a,b) in [(17,0),(16,1),(17,1),(18,1),(17,2)]:px[(a,b)]=(255,255,255,255)
+    for (a,b) in [(21,2),(13,3)]:px[(a,b)]=BLUE+(255,)
+    S=size*8;im=Image.new("RGBA",(S,S),BG if maskable else (0,0,0,0));d=ImageDraw.Draw(im)
+    if not maskable:d.rounded_rectangle([0,0,S-1,S-1],radius=int(S*.22),fill=BG)
+    k=0.70 if maskable else 0.86;cell=S*k/G;off=(S-S*k)/2
+    for (x,y),col in px.items():
+        x0=off+(x+1)*cell;y0=off+(y+1)*cell;d.rectangle([round(x0),round(y0),round(x0+cell)-1,round(y0+cell)-1],fill=col)
     return im.resize((size,size),Image.LANCZOS)
 icon(192).save(os.path.join(out,"icon-192.png"));icon(512).save(os.path.join(out,"icon-512.png"))
 icon(180,True).convert("RGB").save(os.path.join(out,"icon-180.png"));icon(512,True).save(os.path.join(out,"icon-maskable-512.png"))
