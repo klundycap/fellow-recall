@@ -209,6 +209,7 @@ nav.tabs button[aria-current=page]{color:var(--recall);background:var(--recall-s
 .review .replyform{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
 .pearlbtn{padding:9px 14px;font-size:14px;border-radius:12px}
 .sugpill{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:14px;padding:10px 14px;margin:0 0 10px;background:linear-gradient(120deg,color-mix(in srgb,var(--pink) 16%,var(--surface)),color-mix(in srgb,var(--recall) 16%,var(--surface)));color:var(--fg);font-weight:600;font-size:14px;text-align:left}
+.newpill{background:linear-gradient(120deg,color-mix(in srgb,var(--orange,#ff9a3c) 22%,var(--surface)),color-mix(in srgb,var(--pink) 14%,var(--surface)))}.newpill .n{background:var(--orange,#ff9a3c)}
 .sugpill .n{background:var(--pink);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
 .verdict-b{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
 .verdict-b.supported{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
@@ -323,7 +324,7 @@ html{-webkit-text-size-adjust:100%}body{margin:0}:root{padding-top:env(safe-area
     </div>
     <div class="areas" id="areaChips" role="group" aria-label="Study one topic area"></div>
     <div class="progress" hidden><i id="prog" style="width:0%"></i></div>
-    <button type="button" class="sugpill" id="sugPill" hidden></button>
+    <button type="button" class="sugpill newpill" id="newPill" hidden></button><button type="button" class="sugpill" id="sugPill" hidden></button>
     <div class="spine" id="spine" role="img" aria-label="Today's progress"></div>
     <div class="studybar"><button class="backbtn" type="button" id="backBtn" hidden aria-keyshortcuts="Backspace"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Last card</button><span></span></div>
     <div id="studyArea"><div class="card"><div class="empty"><div class="big">Loading</div><p>Fetching your cards.</p></div></div></div>
@@ -425,6 +426,8 @@ html{-webkit-text-size-adjust:100%}body{margin:0}:root{padding-top:env(safe-area
       <div class="kv"><label for="autoCheckOn">Check new cards with Claude automatically</label><input type="checkbox" id="autoCheckOn"></div>
       <div class="kv"><label for="suggestN">Suggested cards per pearl</label><select id="suggestN" style="width:auto"><option value="0">None</option><option value="2">2</option><option value="3">3</option><option value="5">5</option></select></div>
       <div class="kv"><label for="suggestMode">Show suggestions</label><select id="suggestMode" style="width:auto"><option value="tray">In a tray</option><option value="inline">Right after the pearl</option></select></div>
+      <div class="kv"><label for="remindAt">Evening reminder to review today's new cards</label><select id="remindAt" style="width:auto"><option value="">Off</option><option value="17:00">5 PM</option><option value="18:00">6 PM</option><option value="19:00">7 PM</option><option value="20:00">8 PM</option><option value="21:00">9 PM</option></select></div>
+      <p class="note" id="remindNote" style="margin-top:-4px"></p>
       <div class="kv"><label for="rewordDef">Reword questions each time (default for cards)</label><input type="checkbox" id="rewordDef"></div>
       <div class="kv"><label for="deepenOn">Go deeper once a card is mastered</label><input type="checkbox" id="deepenOn"></div>
       <div class="kv"><label for="deepenAt">A card counts as mastered at</label><select id="deepenAt" style="width:auto"><option value="21">3 weeks between reviews</option><option value="30">1 month between reviews</option><option value="60">2 months between reviews</option></select></div>
@@ -450,8 +453,8 @@ html{-webkit-text-size-adjust:100%}body{margin:0}:root{padding-top:env(safe-area
 
 <div id="sheetRoot"></div>
 
-<script src="anthropic-sdk.js?v=18"></script>
-<script src="shim.js?v=18"></script>
+<script src="anthropic-sdk.js?v=19"></script>
+<script src="shim.js?v=19"></script>
 <script>
 "use strict";
 const use=n=>{try{return window.claude?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
@@ -795,7 +798,7 @@ function renderStudy(){
   $("#prog").style.width=(done+left?done/(done+left)*100:0)+"%";renderSpine(done,left);
   const nf=[...facts.values()].filter(f=>sched(f).reps===0&&!f.s.lapses).length;
   $("#todaySub").textContent=facts.size?`${facts.size} facts · ${nf} not yet started`:"Your deck is empty";
-  renderChips();renderSugPill();
+  renderChips();renderSugPill();renderNewPill();syncReminder();
   const area=$("#studyArea");
   if(!facts.size){
     area.innerHTML=`<div class="card"><div class="empty"><div class="big">Start your deck</div><p>Ask a clinical question, paste an OpenEvidence answer, or import your Anki deck from the Deck tab.</p><div class="row" style="justify-content:center"><button class="primary" type="button" data-go="ask">Ask a question</button><button class="ghost" type="button" data-go="deck">Import Anki</button></div></div></div>`;
@@ -1224,6 +1227,46 @@ function showPearlResults(items,suggestions,note){
   });
 }
 
+/* evening reminder: today's new cards */
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+function newTodayIds(){const s=new Date();s.setHours(0,0,0,0);return [...facts.values()].filter(f=>(f.created||0)>=+s&&sched(f).reps===0&&!f.s.lapses).sort((a,b)=>a.created-b.created).map(f=>f.id)}
+function afterRemind(){const t=meta.settings.remindAt;if(!t)return false;const [H,M]=t.split(":").map(Number);const n=new Date();return n.getHours()*60+n.getMinutes()>=H*60+M}
+let lastRem="";
+function syncReminder(){
+  // the installed app's background check reads this small summary (no card text) from the device
+  if(!window.FR_STANDALONE||!window.indexedDB)return;
+  const v={on:!!meta.settings.remindAt,time:meta.settings.remindAt||"18:00",day:dayKey(Date.now()),count:newTodayIds().length};
+  const k=JSON.stringify(v);if(k===lastRem)return;lastRem=k;
+  try{const r=indexedDB.open("fellow-recall",1);r.onupgradeneeded=()=>r.result.createObjectStore("docs");r.onsuccess=()=>{const d=r.result;const st=d.transaction("docs","readwrite").objectStore("docs");const g=st.get("__reminder");g.onsuccess=()=>{const old=g.result||{};st.put(Object.assign(v,{notified:old.day===v.day?old.notified:old.notified||""}),"__reminder")}}}catch(e){}
+}
+async function swReg(){try{if(!("serviceWorker" in navigator))return null;return await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),3000))])}catch(e){return null}}
+function remindStatus(t){const el=$("#remindNote");if(el){el.textContent=t;el.hidden=!t}}
+async function setupReminder(ask){
+  if(!meta.settings.remindAt){remindStatus("");return {ok:false}}
+  if(!window.FR_STANDALONE){remindStatus("Notifications need the installed app. Here you'll see a banner on Study in the evening instead.");return {ok:false}}
+  if(!("Notification" in window)){remindStatus("This browser can't show notifications. You'll see a banner on Study instead.");return {ok:false}}
+  let p=Notification.permission;if(p==="default"&&ask){try{p=await Notification.requestPermission()}catch(e){}}
+  if(p!=="granted"){remindStatus(p==="denied"?"Notifications are blocked for this app. Allow them in your phone's app settings, or rely on the banner on Study.":"Turn the reminder off and on again to allow notifications.");return {ok:false}}
+  const reg=await swReg();
+  if(!reg||!reg.periodicSync){remindStatus("This phone can't run the check in the background, so you'll see a banner on Study instead. It works in Chrome on Android with the app installed.");return {ok:false}}
+  try{const ps=await navigator.permissions.query({name:"periodic-background-sync"});if(ps.state!=="granted"){remindStatus("Chrome hasn't allowed background checks yet. It usually does once the app is installed and used daily. The banner on Study works meanwhile.");return {ok:false}}}catch(e){}
+  try{await reg.periodicSync.register("fr-review",{minInterval:60*60*1000})}catch(e){remindStatus("Couldn't schedule the background check. The banner on Study still works.");return {ok:false}}
+  remindStatus("On. Android decides exactly when the app checks in the background, so the notification can come late or be skipped. The banner on Study is the backup.");
+  return {ok:true};
+}
+function reviewNewToday(){
+  const ids=newTodayIds();if(!ids.length){toast("No new cards from today left to review.");return}
+  studyArea="all";queue=ids.slice(1);cur=null;queue.unshift(ids[0]);go("study");showNext();toast(`Reviewing ${ids.length} new card${ids.length>1?"s":""} from today`);
+}
+function renderNewPill(){
+  const b=$("#newPill");if(!b)return;const n=afterRemind()?newTodayIds().length:0;
+  const inSession=cur&&newTodayIds().includes(cur.id)&&queue.every(id=>newTodayIds().includes(id));
+  b.hidden=!n||inSession;if(b.hidden)return;
+  b.innerHTML=`<span class="n">${n}</span><span style="flex:1">Review today's new card${n>1?"s":""}</span><span aria-hidden="true">›</span>`;
+  b.onclick=reviewNewToday;
+}
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.fr==="review-new")reviewNewToday()});
+
 /* suggestions tray */
 function renderSugPill(){
   const b=$("#sugPill");if(!b)return;const n=(meta.suggest||[]).length;
@@ -1647,6 +1690,8 @@ let focusT;$("#focusTxt").oninput=e=>{clearTimeout(focusT);focusT=setTimeout(()=
 $("#focusTxt").onchange=e=>{meta.settings.focus=e.target.value.slice(0,1500);touchMeta();toast("Saved")};
 $("#autoCheckOn").onchange=e=>{meta.settings.autoCheck=e.target.checked;touchMeta();toast("Saved")};
 $("#suggestN").onchange=e=>{meta.settings.suggestN=+e.target.value;touchMeta();toast("Saved")};
+$("#remindAt").onchange=async e=>{meta.settings.remindAt=e.target.value;touchMeta();lastRem="";syncReminder();
+  if(e.target.value){const r=await setupReminder(true);toast(r.ok?"Reminder on":"Saved")}else{const reg=await swReg();try{if(reg&&reg.periodicSync)await reg.periodicSync.unregister("fr-review")}catch(x){}remindStatus("");toast("Reminder off")}renderStudy()};
 $("#suggestMode").onchange=e=>{meta.settings.suggestMode=e.target.value;touchMeta();toast("Saved")};
 $("#rewordDef").onchange=e=>{meta.settings.rewordDefault=e.target.checked;variants.clear();touchMeta();toast(e.target.checked?"Cards are reworded unless you turn it off on a card":"Cards keep their wording unless you turn rewording on for a card")};
 $("#deepenOn").onchange=e=>{meta.settings.deepen=e.target.checked;touchMeta();toast("Saved")};
@@ -1784,9 +1829,11 @@ document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>go(b.datas
 if(window.FR_STANDALONE)$("#askNote").textContent="Claude searches PubMed, uses only peer-reviewed studies, and links each one. Still check key numbers before you rely on them.";
 function renderAll(){
   facts.forEach(sched);
-  $("#newPerDay").value=meta.settings.newPerDay;$("#cardLen").value=meta.settings.cardLength||"short";$("#varyStems").checked=meta.settings.varyStems!==false;$("#freeRecall").value=meta.settings.freeRecall||"clinic";if(!meta.settings.quickModelChosen)meta.settings.quickModel="claude-haiku-5-5";if(!meta.settings.askModelChosen)meta.settings.askModel="claude-haiku-5-5";if(!meta.settings.writeModelChosen)meta.settings.writeModel="claude-haiku-5-5";$("#quickModel").value=meta.settings.quickModel||"claude-haiku-5-5";$("#askModel").value=meta.settings.askModel||"claude-opus-5-5";$("#writeModel").value=meta.settings.writeModel||"claude-haiku-5-5";$("#reviewSearch").checked=meta.settings.reviewSearch!==false;$("#deepenOn").checked=meta.settings.deepen!==false;$("#rewordDef").checked=meta.settings.rewordDefault!==false;$("#autoCheckOn").checked=meta.settings.autoCheck!==false;$("#suggestN").value=String(meta.settings.suggestN??3);$("#suggestMode").value=meta.settings.suggestMode||"inline";$("#deepenAt").value=String(meta.settings.deepenAt||21);if(document.activeElement!==$("#focusTxt"))$("#focusTxt").value=meta.settings.focus||"";$("#faceMode").value=meta.settings.faceMode;
+  $("#newPerDay").value=meta.settings.newPerDay;$("#cardLen").value=meta.settings.cardLength||"short";$("#varyStems").checked=meta.settings.varyStems!==false;$("#freeRecall").value=meta.settings.freeRecall||"clinic";if(!meta.settings.quickModelChosen)meta.settings.quickModel="claude-haiku-5-5";if(!meta.settings.askModelChosen)meta.settings.askModel="claude-haiku-5-5";if(!meta.settings.writeModelChosen)meta.settings.writeModel="claude-haiku-5-5";$("#quickModel").value=meta.settings.quickModel||"claude-haiku-5-5";$("#askModel").value=meta.settings.askModel||"claude-opus-5-5";$("#writeModel").value=meta.settings.writeModel||"claude-haiku-5-5";$("#reviewSearch").checked=meta.settings.reviewSearch!==false;$("#deepenOn").checked=meta.settings.deepen!==false;$("#rewordDef").checked=meta.settings.rewordDefault!==false;$("#autoCheckOn").checked=meta.settings.autoCheck!==false;$("#suggestN").value=String(meta.settings.suggestN??3);$("#suggestMode").value=meta.settings.suggestMode||"inline";$("#remindAt").value=meta.settings.remindAt||"";$("#deepenAt").value=String(meta.settings.deepenAt||21);if(document.activeElement!==$("#focusTxt"))$("#focusTxt").value=meta.settings.focus||"";$("#faceMode").value=meta.settings.faceMode;
   done=0;good=0;cur=null;buildQueue();showNext();if(!$("#v-deck").hidden)renderDeck();
 }
+setTimeout(()=>{setupReminder(false);if(/[?&]review=new/.test(location.search)){window.history.replaceState(null,"",location.pathname);setTimeout(reviewNewToday,600)}},1200);
+setInterval(()=>{if(!$("#v-study").hidden)renderNewPill()},60000);
 if(window.FR_KEY){
   const st=$("#keyStatus");const k=window.FR_KEY.get();$("#apiKey").value=k;st.textContent=k?"A key is saved on this device.":"No key saved yet.";
   $("#keySave").onclick=()=>{const v=$("#apiKey").value.trim();window.FR_KEY.set(v);st.className="status";st.textContent=v?"Key saved on this device.":"Key removed.";};
