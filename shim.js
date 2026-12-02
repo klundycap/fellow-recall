@@ -45,7 +45,11 @@ function parseJson(text){
 }
 async function ask(prompt,opts){
   opts=opts||{};
-  let msg;const messages=[{role:"user",content:prompt}];
+  let msg;
+  // images (e.g. a photo of a lecture slide) go before the text, as the API recommends
+  const imgs=Array.isArray(opts.images)?opts.images.slice(0,4):[];
+  const content=imgs.length?[...(await Promise.all(imgs.map(toImageBlock))),{type:"text",text:prompt}]:prompt;
+  const messages=[{role:"user",content}];
   const model=opts.model===MODEL?MODEL:"claude-haiku-5-5";
   const req={model,max_tokens:opts.modelTier==="quick"?4000:16000,
       output_config:{effort:opts.modelTier==="quick"?"low":"medium"},messages};
@@ -72,7 +76,9 @@ async function ask(prompt,opts){
   if(!text)throw {code:"empty_completion",message:"No text"};
   return {text,truncated:msg.stop_reason==="max_tokens"};
 }
+function toImageBlock(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const u=String(r.result),i=u.indexOf(",");res({type:"image",source:{type:"base64",media_type:(u.slice(5,i).split(";")[0])||"image/jpeg",data:u.slice(i+1)}})};r.onerror=()=>rej({code:"invalid_request",message:"Couldn't read the image"});r.readAsDataURL(blob)})}
 const sample=async(p,o)=>ask(p,o);
+sample.limits=async()=>({images:true});
 sample.json=async(p,o)=>{const r=await ask(p,o);if(r.truncated)throw {code:"invalid_json",message:"Cut short",text:r.text};return parseJson(r.text)};
 const downloads={save:async({filename,data})=>{const blob=data instanceof Blob?data:new Blob([data],{type:"application/json"});const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return {status:"saved"}}};
 const caps={db,user,sample,downloads};
