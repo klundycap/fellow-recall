@@ -810,7 +810,7 @@ function renderStudy(){
   }
   if(!cur){
     const t=today();const nextDue=[...facts.values()].filter(f=>f.s&&f.s.reps>0).map(f=>f.s.due).filter(d=>d>t).sort((a,b)=>a-b)[0];
-    area.innerHTML=`<div class="card"><div class="empty"><div class="big">${studyArea==="all"?"All caught up":"Done with "+esc(studyArea==="none"?"unsorted cards":AREA_NAME[studyArea])}</div><p>${done?done+" reviews this session. ":""}${nextDue!=null?"Next cards are due "+(nextDue-t===1?"tomorrow":"in "+(nextDue-t)+" days")+".":""} Each fact comes back in the other context next time.</p><button class="ghost" type="button" id="extraBtn">Study 10 more new cards</button></div></div>`;
+    area.innerHTML=`<div class="card"><div class="empty"><div class="big">${studyArea==="all"?"All caught up":"Done with "+esc(studyArea==="none"?"unsorted cards":AREA_NAME[studyArea])}</div><p>${done?done+" reviews today. ":""}${nextDue!=null?"Next cards are due "+(nextDue-t===1?"tomorrow":"in "+(nextDue-t)+" days")+".":""} Each fact comes back in the other context next time.</p><button class="ghost" type="button" id="extraBtn">Study 10 more new cards</button></div></div>`;
     $("#extraBtn").onclick=()=>{meta.newLog.count=Math.max(0,meta.newLog.count-10);touchMeta();cur=null;buildQueue();showNext()};return;
   }
   const f=cur,c=face==="clinic",s=sched(f);
@@ -1996,10 +1996,14 @@ if(window.FR_STANDALONE)$("#askNote").textContent="Claude searches PubMed, uses 
 function renderAll(){
   facts.forEach(sched);
   $("#newPerDay").value=meta.settings.newPerDay;$("#cardLen").value=meta.settings.cardLength||"short";$("#varyStems").checked=meta.settings.varyStems!==false;$("#freeRecall").value=meta.settings.freeRecall||"clinic";if(!meta.settings.quickModelChosen)meta.settings.quickModel="claude-haiku-5-5";if(!meta.settings.askModelChosen)meta.settings.askModel="claude-haiku-5-5";if(!meta.settings.writeModelChosen)meta.settings.writeModel="claude-haiku-5-5";$("#quickModel").value=meta.settings.quickModel||"claude-haiku-5-5";$("#askModel").value=meta.settings.askModel||"claude-opus-5-5";$("#writeModel").value=meta.settings.writeModel||"claude-haiku-5-5";$("#reviewSearch").checked=meta.settings.reviewSearch!==false;$("#deepenOn").checked=meta.settings.deepen!==false;$("#rewordDef").checked=meta.settings.rewordDefault!==false;$("#autoCheckOn").checked=meta.settings.autoCheck!==false;$("#verifyOld").checked=meta.settings.verifyOld!==false;$("#suggestN").value=String(meta.settings.suggestN??3);$("#suggestMode").value=meta.settings.suggestMode||"inline";$("#remindAt").value=meta.settings.remindAt||"";renderRules();$("#deepenAt").value=String(meta.settings.deepenAt||21);if(document.activeElement!==$("#focusTxt"))$("#focusTxt").value=meta.settings.focus||"";$("#faceMode").value=meta.settings.faceMode;
-  done=0;good=0;cur=null;buildQueue();showNext();if(!$("#v-deck").hidden)renderDeck();
+  // today's progress comes from the review log, so it survives reloads and resets at local midnight
+  {const L=meta.log&&meta.log[String(today())];done=L?Math.max(0,L.n|0):0;good=L?Math.max(0,L.ok|0):0}shownDay=today();
+  cur=null;buildQueue();showNext();if(!$("#v-deck").hidden)renderDeck();
 }
 setTimeout(()=>{setupReminder(false);if(/[?&]review=new/.test(location.search)){window.history.replaceState(null,"",location.pathname);setTimeout(reviewNewToday,600)}},1200);
 setInterval(()=>{if(!$("#v-study").hidden)renderNewPill()},60000);
+var shownDay=null;const dayCheck=()=>{if(shownDay!==null&&today()!==shownDay&&!$(".sheet-wrap"))renderAll()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)dayCheck()});setInterval(dayCheck,60000);
 window.addEventListener("pagehide",()=>{if(dirty.size||metaDirty)flush()});
 boot();
 </script>
