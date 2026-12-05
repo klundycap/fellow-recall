@@ -347,23 +347,31 @@ nav.tabs button[aria-current=page]{color:var(--recall);background:transparent;bo
 /* neural impulse progress: receptor -> DRG -> dorsal horn -> tract -> brainstem -> two branches */
 .spine{display:block;padding:12px 14px 10px;border-radius:10px}
 .spine svg.nv{width:100%;height:auto;display:block;shape-rendering:geometricPrecision;image-rendering:auto;overflow:visible}
-.nv .ax{fill:none;stroke:var(--line);stroke-width:2;stroke-linecap:round}
-.nv .lit{fill:none;stroke:var(--recall);stroke-width:2.4;stroke-linecap:round;transition:stroke-dasharray .6s ease}
-.nv .lit.aff{stroke:var(--clinic)}
-.nv .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.6}
-.nv .nd.on{fill:var(--recall);stroke:var(--recall)}
-.nv .nd.aff.on{fill:var(--clinic);stroke:var(--clinic)}
-.nv .ne{fill:none;stroke:var(--line);stroke-width:1.6;stroke-linecap:round}
-.nv .ne.on{stroke:var(--recall)}
-.nv text{font-family:var(--f-body);font-size:8.5px;fill:var(--muted);letter-spacing:.02em}
-.nv text.on{fill:var(--fg);font-weight:600}
-.nv text.aff.on{fill:var(--clinic)}.nv text.dis.on{fill:var(--recall)}
-.nv .head{fill:var(--recall)}.nv .halo{fill:var(--recall);opacity:.25;transform-box:fill-box;transform-origin:center;animation:nv-pulse 1.6s ease-out infinite}
-.spine.full .nv .halo{animation:none;opacity:0}
-@keyframes nv-pulse{0%{transform:scale(.6);opacity:.45}100%{transform:scale(2.2);opacity:0}}
-.spine.full .nv .nend{animation:nv-fire 2.4s ease-in-out infinite}
-@keyframes nv-fire{0%,100%{opacity:1}50%{opacity:.55}}
-@media (prefers-reduced-motion:reduce){.nv .halo,.spine.full .nv .nend{animation:none}.nv .lit{transition:none}}
+.nv .tb-o{fill:none;stroke:color-mix(in srgb,var(--fg) 70%,transparent);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.nv .tb-i{fill:none;stroke:var(--surface-2);stroke-width:4;stroke-linecap:round}
+.nv .tb-l{fill:none;stroke:var(--recall);stroke-width:4;stroke-linecap:round;transition:stroke-dasharray .6s ease}
+.nv .tb-l.aff{stroke:var(--clinic)}
+.nv .br,.nv .stemb,.nv .cord,.nv .finger,.nv .drg{stroke:color-mix(in srgb,var(--fg) 70%,transparent);stroke-width:1.8;stroke-linejoin:round}
+.nv .br{fill:color-mix(in srgb,var(--clinic) 10%,var(--surface))}
+.nv .brain.lit .br{fill:color-mix(in srgb,var(--clinic) 18%,var(--surface))}
+.nv .gy{fill:none;stroke:color-mix(in srgb,var(--fg) 35%,transparent);stroke-width:1.4;stroke-linecap:round}
+.nv .stemb{fill:color-mix(in srgb,var(--clinic) 10%,var(--surface))}
+.nv .cord{fill:var(--surface)}
+.nv .gm{fill:color-mix(in srgb,var(--fg) 14%,var(--surface))}.nv .gm.on{fill:color-mix(in srgb,var(--recall) 45%,var(--surface))}
+.nv .drg{fill:var(--surface)}.nv .drg.on{fill:color-mix(in srgb,var(--recall) 55%,var(--surface))}
+.nv .finger{fill:#F1D3BC}.nv .nail{fill:#FBEDE3;stroke:color-mix(in srgb,var(--fg) 45%,transparent);stroke-width:1}
+.nv .flame{fill:var(--clinic);transform-box:fill-box;transform-origin:50% 100%;animation:nv-flick 1.1s ease-in-out infinite alternate}
+@keyframes nv-flick{from{transform:scale(1,1)}to{transform:scale(.92,1.08)}}
+.nv .spot{fill:transparent;transition:r .4s}.nv .spot.dis.on{fill:color-mix(in srgb,var(--recall) 70%,transparent)}.nv .spot.aff.on{fill:color-mix(in srgb,var(--clinic) 70%,transparent)}
+.spine.full .nv .spot{animation:nv-glow 2.4s ease-in-out infinite}
+@keyframes nv-glow{0%,100%{opacity:1}50%{opacity:.6}}
+.nv text{font-family:var(--f-body);font-size:9px;fill:var(--muted);font-weight:500}
+.nv text.on{fill:var(--fg);font-weight:700}
+.nv text.dis.on{fill:var(--recall)}.nv text.aff.on{fill:var(--clinic)}
+.nv .bolt{fill:#F5C451;stroke:color-mix(in srgb,var(--fg) 75%,transparent);stroke-width:1;stroke-linejoin:round}
+.nv .halo{fill:#F5C451;opacity:.3;transform-box:fill-box;transform-origin:center;animation:nv-pulse 1.4s ease-out infinite}
+@keyframes nv-pulse{0%{transform:scale(.6);opacity:.5}100%{transform:scale(1.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.nv .halo,.nv .flame,.spine.full .nv .spot{animation:none}.nv .tb-l{transition:none}}
 .spine .cap{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:6px}
 .spine .cap b{color:var(--fg);font-weight:600;font-size:13.5px}
 
@@ -855,49 +863,64 @@ rating: incorrect = again, partial = hard, correct = good, correct and complete 
   if(answerGrade===g&&cur&&cur.id===f.id&&shown)renderStudy();
 }
 
-/* ---------- neural impulse: today's progress, periphery to perception ---------- */
-// Trunk carries the first 80% of today's cards; the last 20% fires both branches.
-const NV={trunk:[16,52,204],
-  nodes:[{x:16,lab:"Receptor",st:"Transduction"},{x:74,lab:"DRG",st:"Dorsal root ganglion"},{x:136,lab:"Dorsal horn",st:"Dorsal horn synapse"},{x:204,lab:"Brainstem",st:"Brainstem"}],
-  tract:"Spinothalamic",dis:"Discriminative · S1",aff:"Affective · ACC, insula"};
+/* ---------- neural impulse: today's progress, cartoon style ---------- */
+// A fingertip touches a flame; the zap travels the nerve to the DRG, into the dorsal horn,
+// up the spinothalamic tract to the brainstem. The last 20% of today's cards light up the brain:
+// S1 (discriminative, teal) and ACC/insula (affective, copper).
+const NV={segs:[
+  {d:"M40 84C52 72,64 98,80 88S100 74,108 84",w:.2,lab:"Receptor",st:"Transduction"},
+  {d:"M108 84C122 96,138 70,160 79",w:.2,lab:"DRG",st:"Dorsal root ganglion"},
+  {d:"M160 79C184 74,192 104,212 96S238 80,251 102",w:.25,lab:"Dorsal horn",st:"Spinothalamic tract"},
+  {d:"M251 102L252 66",w:.15,lab:"Brainstem",st:"Brainstem"}],
+  dis:"M252 66C256 46,272 30,292 26",aff:"M252 66C246 54,236 50,232 38"};
 function renderSpine(done,left){
   const el=$("#spine");if(!el)return;
   if(!facts.size){el.hidden=true;return}el.hidden=false;
   const total=done+left,frac=total?done/total:0,full=total>0&&left===0;
-  const [x0,y,x1]=NV.trunk,span=x1-x0,T=.8;
-  const tf=Math.min(1,frac/T),bf=full?1:Math.max(0,(frac-T)/(1-T));
-  const thr=n=>T*(n.x-x0)/span;
-  const reached=NV.nodes.filter(n=>done>0&&frac>=thr(n)-1e-9);
-  const atBr=bf>0;
-  // stage name
-  let stage=!total?"At rest":full?"Perceived":done===0?"Resting potential":"Transduction";
-  if(done>0&&!full){const last=reached[reached.length-1];stage=atBr?"Ascending to cortex":last?last.st:"Transduction";
-    const nx=NV.nodes[reached.length];if(!atBr&&last&&last.x===136&&nx)stage=NV.tract+" tract"}
-  const nd=(n,i)=>{const on=reached.includes(n);
-    if(i===0)return `<path class="ne${on?" on":""}" d="M${n.x} ${y}l-9 -9M${n.x} ${y}l-11 1M${n.x} ${y}l-8 9M${n.x-6} ${y-6}l-4 1"/><circle class="nd${on?" on":""}" cx="${n.x}" cy="${y}" r="3"/>`;
-    if(i===1)return `<path class="ne${on?" on":""}" d="M${n.x} ${y}v-11"/><circle class="nd${on?" on":""}" cx="${n.x}" cy="${y-16}" r="6"/>`;
-    if(i===2)return `<rect class="nd${on?" on":""}" x="${n.x-4}" y="${y-4}" width="8" height="8" rx="1.5" transform="rotate(45 ${n.x} ${y})"/>`;
-    return `<rect class="nd${on?" on":""}" x="${n.x-6}" y="${y-6}" width="12" height="12" rx="2.5"/>`};
-  const lab=(n,i)=>`<text x="${n.x}" y="${y+(i===1?18:20)}" text-anchor="${i===0?"start":"middle"}" class="${reached.includes(n)?"on":""}"${i===0?` dx="-12"`:""}>${esc(n.lab)}</text>`;
-  const up=`M${x1} ${y}C${x1+30} ${y},${x1+44} 18,${x1+74} 18H318`,dn=`M${x1} ${y}C${x1+30} ${y},${x1+44} 86,${x1+74} 86H318`;
-  const tipOn=full;
-  // the signal's head sits at the end of the lit trunk while it travels
-  const hx=x0+span*tf;
-  const svg=`<svg class="nv" viewBox="0 0 330 104" aria-hidden="true">
-    <path class="ax" d="M${x0} ${y}H${x1}"/><path class="ax" d="${up}"/><path class="ax" d="${dn}"/>
-    <path class="lit" pathLength="1" stroke-dasharray="${tf} 1" d="M${x0} ${y}H${x1}"${done?"":` style="opacity:0"`}/>
-    <path class="lit" pathLength="1" stroke-dasharray="${bf} 1" d="${up}"${bf?"":` style="opacity:0"`}/>
-    <path class="lit aff" pathLength="1" stroke-dasharray="${bf} 1" d="${dn}"${bf?"":` style="opacity:0"`}/>
-    <text x="${(136+x1)/2}" y="${y-6}" text-anchor="middle" font-style="italic">${esc(NV.tract)}</text>
-    ${NV.nodes.map(nd).join("")}${NV.nodes.map(lab).join("")}
-    <circle class="nd nend${tipOn?" on":""}" cx="318" cy="18" r="5"/><circle class="nd aff nend${tipOn?" on":""}" cx="318" cy="86" r="5"/>
-    <text x="324" y="7" text-anchor="end" class="dis${tipOn?" on":""}">${esc(NV.dis)}</text>
-    <text x="324" y="102" text-anchor="end" class="aff${tipOn?" on":""}">${esc(NV.aff)}</text>
-    ${done>0&&!full&&!atBr?`<circle class="halo" cx="${hx}" cy="${y}" r="5"/><circle class="head" cx="${hx}" cy="${y}" r="3.2"/>`:""}
+  let acc=0;const fr=NV.segs.map(g=>{const v=Math.max(0,Math.min(1,(frac-acc)/g.w));acc+=g.w;return done?v:0});
+  const bf=full?1:Math.max(0,(frac-.8)/.2);
+  const k=fr.findIndex(v=>v<1);const atBr=k<0;
+  const stage=!total?"At rest":full?"Perceived":done===0?"Resting potential":atBr?"Reaching the brain":k===0?"Transduction":NV.segs[k-1].st;
+  const on=i=>done>0&&(i===0||fr[i-1]>=1);
+  const tube=d=>`<path class="tb-o" d="${d}"/><path class="tb-i" d="${d}"/>`;
+  const lit=(d,v,cls="")=>`<path class="tb-l ${cls}" pathLength="1" stroke-dasharray="${v} 1" d="${d}"${v>0?"":` style="opacity:0"`}/>`;
+  const svg=`<svg class="nv cartoon" viewBox="0 0 340 122" aria-hidden="true">
+    <!-- brain -->
+    <g class="brain${full?" lit":""}">
+      <path class="br" d="M214 48C204 46,202 30,214 26C212 12,230 6,240 12C246 2,266 2,272 10C282 2,302 6,304 16C318 16,324 30,316 38C324 48,314 60,302 56C298 66,282 66,276 60C268 68,250 66,246 58C236 64,218 60,214 48Z"/>
+      <path class="gy" d="M226 30c6-4 12 2 18-2M258 18c4 6 12 6 16 2M286 30c6 2 12-2 14 4M262 44c6-4 12 0 18-4"/>
+      <circle class="spot dis${bf>0?" on":""}" cx="292" cy="26" r="${5+bf*3}"/>
+      <circle class="spot aff${bf>0?" on":""}" cx="232" cy="38" r="${5+bf*3}"/>
+    </g>
+    <rect class="stemb" x="244" y="60" width="16" height="50" rx="8"/>
+    <!-- fingertip touching a flame -->
+    <path class="flame" d="M24 112c-9 0-13-8-9-15c2 3 4 4 5 3c-2-6 2-12 7-15c-1 5 2 7 4 9c3-3 2-7 2-7c5 5 7 10 5 17c-2 5-7 8-14 8z"/>
+    <path class="finger" d="M4 66c0-6 6-10 14-10h20c6 0 10 6 6 12l-6 12c-2 4-8 6-14 4l-14-4c-4-1-6-8-6-14z"/>
+    <path class="nail" d="M30 60h7c3 0 4 3 3 5l-2 3h-8z"/>
+    ${NV.segs.map(g=>tube(g.d)).join("")}${tube(NV.dis)}${tube(NV.aff)}
+    ${NV.segs.map((g,i)=>lit(g.d,fr[i])).join("")}${lit(NV.dis,bf)}${lit(NV.aff,bf,"aff")}
+    <!-- spinal cord with butterfly grey matter -->
+    <rect class="cord" x="146" y="68" width="40" height="40" rx="18"/>
+    <path class="gm${on(2)?" on":""}" d="M154 74c6 0 9 8 12 12c3-4 6-12 12-12c2 6-4 12-8 14c4 2 10 8 8 14c-6 0-9-8-12-12c-3 4-6 12-12 12c-2-6 4-12 8-14c-4-2-10-8-8-14z"/>
+    <!-- DRG: plump bean on the root -->
+    <ellipse class="drg${on(1)?" on":""}" cx="108" cy="84" rx="11" ry="8"/>
+    <g class="labs">
+      <text x="22" y="54" text-anchor="middle" class="${on(0)?"on":""}">Receptor</text>
+      <text x="108" y="104" text-anchor="middle" class="${on(1)?"on":""}">DRG</text>
+      <text x="166" y="120" text-anchor="middle" class="${on(2)?"on":""}">Dorsal horn</text>
+      <text x="${(212+252)/2-4}" y="120" text-anchor="middle" class="${on(3)?"on":""}">Brainstem</text>
+      <text x="266" y="80" class="dis${bf>0?" on":""}">S1 · discriminative</text>
+      <text x="266" y="92" class="aff${bf>0?" on":""}">ACC · affective</text>
+    </g>
+    <g class="zap"${done>0&&!full?"":` style="display:none"`}><circle class="halo" r="7"/><path class="bolt" d="M1-7L-4 1h4l-2 7 6-9h-4l2-6z"/></g>
   </svg>`;
   el.className="spine"+(full?" full":"");
   el.setAttribute("aria-label",`Today's progress: ${done} of ${total} cards. ${stage}.`);
   el.innerHTML=`${svg}<div class="cap"><b>${esc(stage)}</b><span>${done} of ${total}${total?` · ${full?"done for today":left===1?"1 to go":left+" to go"}`:" · nothing due"}</span></div>`;
+  // park the zap at the leading edge of the signal
+  const z=el.querySelector(".zap");if(z&&done>0&&!full){try{
+    const i=atBr?-1:k,ps=el.querySelectorAll(".tb-o");const path=i<0?ps[4]:ps[i],v=i<0?bf:fr[i];
+    const pt=path.getPointAtLength(path.getTotalLength()*v);z.setAttribute("transform",`translate(${pt.x} ${pt.y})`)}catch(e){}}
 }
 
 /* ---------- study view ---------- */
