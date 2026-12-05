@@ -856,7 +856,7 @@ function renderSpine(done,left){
   let acc=0;const fr=NV.segs.map(g=>{const v=Math.max(0,Math.min(1,(frac-acc)/g.w));acc+=g.w;return done?v:0});
   const bf=full?1:Math.max(0,(frac-.8)/.2);
   const k=fr.findIndex(v=>v<1);const atBr=k<0;
-  const stage=!total?"At rest":full?"Perceived":done===0?"Resting potential":atBr?"Reaching the brain":k===0?"Transduction":NV.segs[k-1].st;
+  const stage=!total?"At rest":full?"Perceived":done===0?"Resting potential":atBr?"Reaching the brain":k===0?"Transduction":k===2&&fr[2]>0?"Spinothalamic tract":["","Dorsal root ganglion","Dorsal horn synapse","Brainstem"][k];
   const on=i=>done>0&&(i===0||fr[i-1]>=1);
   const tube=d=>`<path class="tb-o" d="${d}"/><path class="tb-i" d="${d}"/>`;
   const lit=(d,v,cls="")=>`<path class="tb-l ${cls}" pathLength="1" stroke-dasharray="${v} 1" d="${d}"${v>0?"":` style="opacity:0"`}/>`;
