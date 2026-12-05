@@ -13,8 +13,8 @@ head='''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#EEF1F5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D1118" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F5F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1215" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Pain medicine flashcards with recall and clinic faces.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -55,7 +55,7 @@ s+='\n</body>\n</html>\n'
 open(os.path.join(out,"index.html"),"w").write(s)
 # shim.js and anthropic-sdk.js live at the repo root and are edited there
 json.dump({"name":"Fellow Recall","short_name":"Recall","description":"Pain medicine flashcards with recall and clinic faces.",
- "start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#EEF1F5","theme_color":"#3D47D9",
+ "start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#F4F5F6","theme_color":"#14181F",
  "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},
           {"src":"icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},open(os.path.join(out,"manifest.webmanifest"),"w"),indent=1)
 open(os.path.join(out,"sw.js"),"w").write('''const CACHE="fellow-recall-v%s";
@@ -92,28 +92,25 @@ self.addEventListener("message",e=>{if(e.data&&e.data.fr==="remind-now")e.waitUn
 self.addEventListener("notificationclick",e=>{e.notification.close();const url=(e.notification.data&&e.notification.data.url)||"./";
   e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>{for(const c of cs){if("focus" in c){c.postMessage({fr:"review-new"});return c.focus()}}return self.clients.openWindow(url)}))});
 '''%(VERSION,VERSION,VERSION))
-# icons: a pixel plant in bloom in a terracotta pot, on deep navy (matches the progress art)
+# icons: a sensory neuron on dark slate (matches the impulse progress art):
+# free nerve ending -> axon with a DRG cell body on its stalk -> fork into two branches
 def icon(size,maskable=False):
-    G=32;BG=(20,26,36,255)
-    px={}
-    def rect(x,y,w,h,c):
-        for i in range(x,x+w):
-            for j in range(y,y+h):px[(i,j)]=c+(255,)
-    POT=(226,140,70);RIM=(176,98,44);SOIL=(92,62,40);STEM=(56,160,98);LEAF=(126,212,150);PET=(236,96,96);CORE=(246,206,84)
-    rect(8,21,16,2,RIM);rect(9,23,14,2,POT);rect(10,25,12,2,POT);rect(11,27,10,2,POT);rect(12,29,8,1,RIM);rect(9,20,14,1,SOIL)
-    rect(15,9,2,11,STEM)
-    for y,side in [(17,-1),(14,1),(11,-1)]:
-        if side<0:rect(13,y,2,1,LEAF);rect(11,y-1,3,1,LEAF);rect(10,y-2,2,1,LEAF)
-        else:rect(17,y,2,1,LEAF);rect(18,y-1,3,1,LEAF);rect(20,y-2,2,1,LEAF)
-    rect(13,2,6,2,PET);rect(11,4,2,4,PET);rect(19,4,2,4,PET);rect(13,8,6,2,PET);rect(13,4,6,4,CORE)
-    rect(12,3,1,1,PET);rect(19,3,1,1,PET);rect(12,8,1,1,PET);rect(19,8,1,1,PET)
-    for (a,b) in [(25,3),(24,4),(25,4),(26,4),(25,5)]:px[(a,b)]=(255,255,255,255)
-    px[(6,8)]=CORE+(255,)
-    S=size*8;im=Image.new("RGBA",(S,S),BG if maskable else (0,0,0,0));d=ImageDraw.Draw(im)
+    S=size*8;BG=(20,24,31,255);TEAL=(79,179,166,255);COP=(222,138,97,255);DIM=(70,80,92,255)
+    im=Image.new("RGBA",(S,S),BG if maskable else (0,0,0,0));d=ImageDraw.Draw(im)
     if not maskable:d.rounded_rectangle([0,0,S-1,S-1],radius=int(S*.22),fill=BG)
-    k=0.70 if maskable else 0.86;cell=S*k/G;off=(S-S*k)/2
-    for (x,y),col in px.items():
-        x0=off+x*cell;y0=off+(y+1)*cell;d.rectangle([round(x0),round(y0),round(x0+cell)-1,round(y0+cell)-1],fill=col)
+    k=0.72 if maskable else 0.9;o=(S-S*k)/2
+    P=lambda x,y:(o+x*S*k/100,o+y*S*k/100)
+    w=max(2,int(S*k*0.045))
+    def line(a,b,c=TEAL,ww=w):d.line([P(*a),P(*b)],fill=c,width=ww)
+    def dot(x,y,r,c=TEAL):cx,cy=P(x,y);rr=r*S*k/100;d.ellipse([cx-rr,cy-rr,cx+rr,cy+rr],fill=c)
+    # nerve ending
+    for b in [(8,46),(7,58),(10,69),(14,42)]:line((18,58),b,TEAL,int(w*.8))
+    line((18,58),(66,58))
+    line((44,58),(44,40));dot(44,32,10)
+    # fork
+    line((66,58),(78,40));line((78,40),(92,40));dot(92,40,5)
+    line((66,58),(78,76),COP);line((78,76),(92,76),COP);dot(92,76,5,COP)
+    dot(66,58,3.2);dot(18,58,3.2)
     return im.resize((size,size),Image.LANCZOS)
 icon(192).save(os.path.join(out,"icon-192.png"));icon(512).save(os.path.join(out,"icon-512.png"))
 icon(180,True).convert("RGB").save(os.path.join(out,"icon-180.png"));icon(512,True).save(os.path.join(out,"icon-maskable-512.png"))

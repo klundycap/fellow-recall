@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#EEF1F5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D1118" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F5F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1215" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Pain medicine flashcards with recall and clinic faces.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -12,47 +12,47 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Fellow Recall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 /* Layout: single phone column, card-centric study surface, fixed bottom tab bar, bottom sheets for editing */
 :root{
-  --c-recall:#5B4BFF; --c-clinic:#E2710C;
-  --bg:#F4F2FF; --surface:#FFFFFF; --surface-2:#F6F4FF; --line:#E1DCF5;
-  --fg:#17142B; --muted:#625C7C;
-  --recall:#5B4BFF; --recall-soft:#ECE9FF;
-  --clinic:#E2710C; --clinic-soft:#FFEEDC;
-  --again:#E5484D; --hard:#D98E00; --good:#14A06A; --easy:#5B4BFF;
-  --pink:#F2479B; --teal:#0BB5B5; --sun:#FFB21E;
-  --grad:linear-gradient(120deg,#5B4BFF 0%,#B44BFF 45%,#F2479B 75%,#FF9A3C 100%);
-  --bg-glow:radial-gradient(900px 400px at 100% -10%,#FFE3F1 0%,transparent 60%),radial-gradient(700px 380px at -10% 0%,#E3E8FF 0%,transparent 60%);
+  --c-recall:#0F766E; --c-clinic:#B4532A;
+  --bg:#F4F5F6; --surface:#FFFFFF; --surface-2:#F1F3F4; --line:#DCE0E4;
+  --fg:#14181F; --muted:#5D6672;
+  --recall:#0F766E; --recall-soft:#E4F0EE;
+  --clinic:#B4532A; --clinic-soft:#F6EBE5;
+  --again:#C0392B; --hard:#A8741A; --good:#3F7D4E; --easy:#0F766E;
+  --pink:#B4532A; --teal:#3E6A86; --sun:#A8741A;
+  --grad:linear-gradient(var(--recall),var(--recall));
+  --bg-glow:linear-gradient(transparent,transparent);
   --on-accent:#FFFFFF; --scrim:rgba(14,18,26,.45);
-  --shadow:0 1px 2px rgba(20,26,36,.06),0 8px 24px rgba(20,26,36,.08);
-  --f-display:"Sora",ui-sans-serif,system-ui,sans-serif;
+  --shadow:0 1px 2px rgba(20,26,36,.05);
+  --f-display:"Inter",ui-sans-serif,system-ui,sans-serif;
   --f-body:"Inter",ui-sans-serif,system-ui,-apple-system,sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#100D1F; --surface:#1A1630; --surface-2:#221D3B; --line:#332C52;
-  --fg:#F1EEFF; --muted:#A49DC4;
-  --recall:#9A8CFF; --recall-soft:#2B2552;
-  --clinic:#FFA458; --clinic-soft:#3D2615;
-  --again:#FF6B70; --hard:#FFC24A; --good:#3DDC97; --easy:#9A8CFF;
-  --pink:#FF6FB5; --teal:#3FE0E0; --sun:#FFC94A;
-  --grad:linear-gradient(120deg,#7B6BFF 0%,#C26BFF 45%,#FF6FB5 75%,#FFA458 100%);
-  --bg-glow:radial-gradient(900px 400px at 100% -10%,#3A1838 0%,transparent 60%),radial-gradient(700px 380px at -10% 0%,#1E2150 0%,transparent 60%);
-  --on-accent:#100D1F; --scrim:rgba(0,0,0,.6); --c-recall:#8B7DFF; --c-clinic:#E88A3C;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}}
+  --bg:#0F1215; --surface:#161A1F; --surface-2:#1C2127; --line:#2A3038;
+  --fg:#E7EAED; --muted:#8E98A4;
+  --recall:#4FB3A6; --recall-soft:#16302D;
+  --clinic:#DE8A61; --clinic-soft:#33241C;
+  --again:#E06A5E; --hard:#D2A04A; --good:#6DB07D; --easy:#4FB3A6;
+  --pink:#DE8A61; --teal:#7FA8C4; --sun:#D2A04A;
+  --grad:linear-gradient(var(--recall),var(--recall));
+  --bg-glow:linear-gradient(transparent,transparent);
+  --on-accent:#0F1215; --scrim:rgba(0,0,0,.6); --c-recall:#4FB3A6; --c-clinic:#DE8A61;
+  --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#100D1F; --surface:#1A1630; --surface-2:#221D3B; --line:#332C52;
-  --fg:#F1EEFF; --muted:#A49DC4;
-  --recall:#9A8CFF; --recall-soft:#2B2552;
-  --clinic:#FFA458; --clinic-soft:#3D2615;
-  --again:#FF6B70; --hard:#FFC24A; --good:#3DDC97; --easy:#9A8CFF;
-  --pink:#FF6FB5; --teal:#3FE0E0; --sun:#FFC94A;
-  --grad:linear-gradient(120deg,#7B6BFF 0%,#C26BFF 45%,#FF6FB5 75%,#FFA458 100%);
-  --bg-glow:radial-gradient(900px 400px at 100% -10%,#3A1838 0%,transparent 60%),radial-gradient(700px 380px at -10% 0%,#1E2150 0%,transparent 60%);
-  --on-accent:#100D1F; --scrim:rgba(0,0,0,.6); --c-recall:#8B7DFF; --c-clinic:#E88A3C;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}
+  --bg:#0F1215; --surface:#161A1F; --surface-2:#1C2127; --line:#2A3038;
+  --fg:#E7EAED; --muted:#8E98A4;
+  --recall:#4FB3A6; --recall-soft:#16302D;
+  --clinic:#DE8A61; --clinic-soft:#33241C;
+  --again:#E06A5E; --hard:#D2A04A; --good:#6DB07D; --easy:#4FB3A6;
+  --pink:#DE8A61; --teal:#7FA8C4; --sun:#D2A04A;
+  --grad:linear-gradient(var(--recall),var(--recall));
+  --bg-glow:linear-gradient(transparent,transparent);
+  --on-accent:#0F1215; --scrim:rgba(0,0,0,.6); --c-recall:#4FB3A6; --c-clinic:#DE8A61;
+  --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -311,6 +311,82 @@ nav.tabs button[aria-current=page]{color:var(--recall);background:var(--recall-s
 .spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--recall);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spinner{animation:none}.progress i{transition:none}}
+/* ===== Neural theme: clean surfaces, crisp edges, two complementary accents ===== */
+body{background:var(--bg)}
+h1{font-weight:700;font-size:24px;letter-spacing:-.025em;background:none;color:var(--fg)}
+h2{font-weight:600;letter-spacing:-.01em}
+.q{font-weight:600;font-size:18.5px;letter-spacing:-.015em}
+.card{border-radius:12px;box-shadow:none}
+.card .band{height:3px}.card.recall .band{background:var(--recall)}.card.clinic .band{background:var(--clinic)}
+.chip{border-radius:4px;letter-spacing:.08em;font-size:10.5px}
+.stats .stat,.tiles .stat{border-radius:10px;border-top:1px solid var(--line)}
+.stat .n,.stat:nth-child(1) .n,.stat:nth-child(2) .n,.stat:nth-child(3) .n{color:var(--fg)}
+.stat:nth-child(1) .n{color:var(--recall)}
+.panel,.summary,.draft,.ev,.chartcard,.review,.checkbox,.sug,.rule,.grp{border-radius:10px}
+.item{border-radius:10px}
+.ghost,.gear,.rate button,.areas button,.srcchips button,.suggest button{border-radius:8px}
+.reveal,.primary{border-radius:10px;box-shadow:none;background:var(--recall);color:var(--on-accent)}
+textarea,input[type=text],input[type=number],input[type=search],select{border-radius:8px}
+.stem{border-radius:8px;background:var(--clinic-soft);border-left:2px solid var(--clinic)}
+.seg{border-radius:10px}.seg button{border-radius:7px}
+.sheet{border-radius:14px 14px 0 0}
+.areas button{color:var(--fg);border-color:var(--line);display:inline-flex;align-items:center;gap:6px}
+.areas button::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--ac)}
+.areas button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.sugpill,.newpill{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--recall);border-radius:10px}
+.newpill{border-left-color:var(--clinic)}.newpill .n{background:var(--clinic)}.sugpill .n{background:var(--recall)}
+.grp{border-left-width:3px}
+.rule{border-left-width:3px;border-left-color:var(--recall)}
+.sug .acts .add{background:var(--recall)}
+.srcchips button[aria-pressed=true]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+nav.tabs button{border-radius:8px}
+nav.tabs button[aria-current=page]{color:var(--recall);background:transparent;border-radius:0;box-shadow:inset 0 2px 0 var(--recall)}
+.toast{border-radius:8px}
+.lightbox img,.cimg{border-radius:6px}
+
+/* neural impulse progress: receptor -> DRG -> dorsal horn -> tract -> brainstem -> two branches */
+.spine{display:block;padding:12px 14px 10px;border-radius:10px}
+.spine svg.nv{width:100%;height:auto;display:block;shape-rendering:geometricPrecision;image-rendering:auto;overflow:visible}
+.nv .ax{fill:none;stroke:var(--line);stroke-width:2;stroke-linecap:round}
+.nv .lit{fill:none;stroke:var(--recall);stroke-width:2.4;stroke-linecap:round;transition:stroke-dasharray .6s ease}
+.nv .lit.aff{stroke:var(--clinic)}
+.nv .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.6}
+.nv .nd.on{fill:var(--recall);stroke:var(--recall)}
+.nv .nd.aff.on{fill:var(--clinic);stroke:var(--clinic)}
+.nv .ne{fill:none;stroke:var(--line);stroke-width:1.6;stroke-linecap:round}
+.nv .ne.on{stroke:var(--recall)}
+.nv text{font-family:var(--f-body);font-size:8.5px;fill:var(--muted);letter-spacing:.02em}
+.nv text.on{fill:var(--fg);font-weight:600}
+.nv text.aff.on{fill:var(--clinic)}.nv text.dis.on{fill:var(--recall)}
+.nv .head{fill:var(--recall)}.nv .halo{fill:var(--recall);opacity:.25;transform-box:fill-box;transform-origin:center;animation:nv-pulse 1.6s ease-out infinite}
+.spine.full .nv .halo{animation:none;opacity:0}
+@keyframes nv-pulse{0%{transform:scale(.6);opacity:.45}100%{transform:scale(2.2);opacity:0}}
+.spine.full .nv .nend{animation:nv-fire 2.4s ease-in-out infinite}
+@keyframes nv-fire{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.nv .halo,.spine.full .nv .nend{animation:none}.nv .lit{transition:none}}
+.spine .cap{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:6px}
+.spine .cap b{color:var(--fg);font-weight:600;font-size:13.5px}
+
+/* depth levels: pips + "mastered, now deeper" banner */
+.depth{display:inline-flex;align-items:center;gap:2px;margin-left:8px;vertical-align:1px}
+.depth i{width:9px;height:4px;border-radius:1px;background:var(--line)}
+.depth i.on{background:var(--recall)}
+.depth.max i.on{background:var(--good)}
+.depth b{font-size:10.5px;font-weight:700;color:var(--recall);margin-left:4px;letter-spacing:.03em}
+.depth.max b{color:var(--good)}
+.lvlup{display:flex;align-items:center;gap:10px;border:1px solid color-mix(in srgb,var(--recall) 40%,var(--line));background:var(--recall-soft);border-radius:8px;padding:9px 11px}
+.lvlup svg{flex:none;width:22px;height:22px;stroke:var(--recall);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lvlup .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.lvlup .tx b{font-size:13px;font-weight:700;color:var(--recall)}
+.lvlup .tx span{font-size:12px;color:var(--muted)}
+.lvlup .depth{margin-left:0}
+.lvlup.max{background:color-mix(in srgb,var(--good) 10%,var(--surface));border-color:color-mix(in srgb,var(--good) 40%,var(--line))}
+.lvlup.max svg{stroke:var(--good)}.lvlup.max .tx b{color:var(--good)}
+.built{border-left:2px solid var(--recall);padding:2px 0 2px 10px;font-size:12.5px;color:var(--muted)}
+.built .flab{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--recall)}
+.built b{color:var(--fg);font-weight:600}
+.lvl{border-radius:4px}
+.spine{margin-bottom:6px}
 html{-webkit-text-size-adjust:100%}body{margin:0}:root{padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}
 </style>
 </head>
@@ -468,8 +544,8 @@ html{-webkit-text-size-adjust:100%}body{margin:0}:root{padding-top:env(safe-area
 
 <div id="sheetRoot"></div>
 
-<script src="anthropic-sdk.js?v=23"></script>
-<script src="shim.js?v=23"></script>
+<script src="anthropic-sdk.js?v=24"></script>
+<script src="shim.js?v=24"></script>
 <script>
 "use strict";
 const use=n=>{try{return window.claude?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
@@ -499,7 +575,7 @@ const AREAS=[
  ["psych","Psychology, rehab & practice",/\b(cbt\b|cognitive behavio|catastroph|depression|anxiety|ptsd|acceptance|mindfulness|physical therapy|rehabilitat|functional restoration|ethic|informed consent|regulat|dea\b|statistic|sensitivity|specificity|number needed|nnt\b|study design|placebo)/i]
 ];
 const AREA_NAME=Object.fromEntries(AREAS.map(a=>[a[0],a[1]]));
-const AREA_COLOR={basic:"#0BB5B5",pharm:"#5B4BFF",opioid:"#E5484D",interv:"#E2710C",neuromod:"#B44BFF",head:"#F2479B",neuro:"#14A06A",spine:"#2B8CE6",cancer:"#9C6B3C",acute:"#D98E00",special:"#00A3A3",psych:"#7A5CFA",none:"#8A84A3"};
+const AREA_COLOR={basic:"#4C7F86",pharm:"#5A6B94",opioid:"#9C514B",interv:"#B0663F",neuromod:"#76699A",head:"#946079",neuro:"#4F7F5E",spine:"#4A74A0",cancer:"#86704F",acute:"#A08540",special:"#3E8580",psych:"#6A6895",none:"#7D8590"};
 const AREA_LIST_TEXT=AREAS.map(a=>`"${a[0]}" = ${a[1]}`).join("; ");
 function guessArea(f){
   const t=[f.topic,(f.tags||[]).join(" "),f.recall&&f.recall.q,f.recall&&f.recall.a,f.clinic&&f.clinic.stem].join(" ");
@@ -677,6 +753,7 @@ function grade(g){
   else{if(g==="hard")s.ease=Math.max(1.3,s.ease-.15);if(g==="easy")s.ease+=.15;s.ivl=iv;s.reps++;s.due=today()+iv;good++}
   s.last=face;done++;upsert(cur);
   if(g!=="again"&&s.ivl>=(meta.settings.deepenAt||21)&&wantsDeeper(cur))deepen(cur);
+  else if(g!=="again"&&(cur.level||0)>=3&&s.ivl>=(meta.settings.deepenAt||21)&&!cur.maxedAt){cur.maxedAt=Date.now();upsert(cur);toast("Fully mastered: all 4 depth levels.")}
   showNext();
 }
 function showNext(){shown=false;typedAns="";draftAns="";answerGrade=null;cur=null;while(queue.length&&!cur){cur=facts.get(queue.shift())||null}if(cur)face=pickFace(cur);prefetchAhead();renderStudy()}
@@ -778,32 +855,49 @@ rating: incorrect = again, partial = hard, correct = good, correct and complete 
   if(answerGrade===g&&cur&&cur.id===f.id&&shown)renderStudy();
 }
 
-/* ---------- pixel plant: today's progress, seed to bloom ---------- */
-let lastStem=-1;
+/* ---------- neural impulse: today's progress, periphery to perception ---------- */
+// Trunk carries the first 80% of today's cards; the last 20% fires both branches.
+const NV={trunk:[16,52,204],
+  nodes:[{x:16,lab:"Receptor",st:"Transduction"},{x:74,lab:"DRG",st:"Dorsal root ganglion"},{x:136,lab:"Dorsal horn",st:"Dorsal horn synapse"},{x:204,lab:"Brainstem",st:"Brainstem"}],
+  tract:"Spinothalamic",dis:"Discriminative · S1",aff:"Affective · ACC, insula"};
 function renderSpine(done,left){
   const el=$("#spine");if(!el)return;
   if(!facts.size){el.hidden=true;return}el.hidden=false;
   const total=done+left,frac=total?done/total:0,full=total>0&&left===0;
-  const U=3,MAX=12;let r="";const px=(x,y,w,h,c)=>{r+=`<rect x="${x*U}" y="${y*U}" width="${w*U}" height="${h*U}" class="${c}"/>`};
-  const h=full?MAX:Math.round(frac*(MAX-1)),top=15-h;
-  // pot and soil
-  px(2,16,11,1,"rim");px(3,17,9,1,"pot");px(3,18,9,1,"pot");px(4,19,7,1,"pot");px(4,20,7,1,"pot");px(5,21,5,1,"rim");px(3,15,9,1,"soil");
-  if(h===0){px(7,14,1,1,"seed");px(6,14,1,1,"seed")}
-  else{
-    px(7,top,1,h,"stem"+(h!==lastStem&&lastStem>=0?" grow":""));
-    // leaves appear as the stem passes them, alternating sides
-    [[2,-1],[4,1],[6,-1],[8,1],[10,-1]].forEach(([at,side])=>{if(h>at){const y=15-at;
-      if(side<0){px(6,y,1,1,"leaf");px(4,y-1,2,1,"leaf");px(3,y-2,2,1,"leaf")}else{px(8,y,1,1,"leaf");px(9,y-1,2,1,"leaf");px(10,y-2,2,1,"leaf")}}});
-    if(full){px(6,top-3,3,1,"petal");px(5,top-2,1,3,"petal");px(9,top-2,1,3,"petal");px(6,top,3,1,"petal");px(6,top-2,3,2,"core");
-      [[1,1],[13,3],[2,8],[12,9]].forEach(([a,b])=>px(a,b,1,1,"spark"))}
-    else if(frac>=.75){px(7,top-2,1,2,"bud");px(6,top-1,1,1,"bud");px(8,top-1,1,1,"bud")}
-  }
-  lastStem=h;
-  const stage=full?"In bloom":!total?"Nothing due":done===0?"Seed planted":frac<.25?"Sprouting":frac<.5?"Growing":frac<.75?"Leafing out":"Budding";
-  const n=Math.min(Math.max(total,1),12),on=total?Math.round(frac*n):0;
+  const [x0,y,x1]=NV.trunk,span=x1-x0,T=.8;
+  const tf=Math.min(1,frac/T),bf=full?1:Math.max(0,(frac-T)/(1-T));
+  const thr=n=>T*(n.x-x0)/span;
+  const reached=NV.nodes.filter(n=>done>0&&frac>=thr(n)-1e-9);
+  const atBr=bf>0;
+  // stage name
+  let stage=!total?"At rest":full?"Perceived":done===0?"Resting potential":"Transduction";
+  if(done>0&&!full){const last=reached[reached.length-1];stage=atBr?"Ascending to cortex":last?last.st:"Transduction";
+    const nx=NV.nodes[reached.length];if(!atBr&&last&&last.x===136&&nx)stage=NV.tract+" tract"}
+  const nd=(n,i)=>{const on=reached.includes(n);
+    if(i===0)return `<path class="ne${on?" on":""}" d="M${n.x} ${y}l-9 -9M${n.x} ${y}l-11 1M${n.x} ${y}l-8 9M${n.x-6} ${y-6}l-4 1"/><circle class="nd${on?" on":""}" cx="${n.x}" cy="${y}" r="3"/>`;
+    if(i===1)return `<path class="ne${on?" on":""}" d="M${n.x} ${y}v-11"/><circle class="nd${on?" on":""}" cx="${n.x}" cy="${y-16}" r="6"/>`;
+    if(i===2)return `<rect class="nd${on?" on":""}" x="${n.x-4}" y="${y-4}" width="8" height="8" rx="1.5" transform="rotate(45 ${n.x} ${y})"/>`;
+    return `<rect class="nd${on?" on":""}" x="${n.x-6}" y="${y-6}" width="12" height="12" rx="2.5"/>`};
+  const lab=(n,i)=>`<text x="${n.x}" y="${y+(i===1?18:20)}" text-anchor="${i===0?"start":"middle"}" class="${reached.includes(n)?"on":""}"${i===0?` dx="-12"`:""}>${esc(n.lab)}</text>`;
+  const up=`M${x1} ${y}C${x1+30} ${y},${x1+44} 18,${x1+74} 18H318`,dn=`M${x1} ${y}C${x1+30} ${y},${x1+44} 86,${x1+74} 86H318`;
+  const tipOn=full;
+  // the signal's head sits at the end of the lit trunk while it travels
+  const hx=x0+span*tf;
+  const svg=`<svg class="nv" viewBox="0 0 330 104" aria-hidden="true">
+    <path class="ax" d="M${x0} ${y}H${x1}"/><path class="ax" d="${up}"/><path class="ax" d="${dn}"/>
+    <path class="lit" pathLength="1" stroke-dasharray="${tf} 1" d="M${x0} ${y}H${x1}"${done?"":` style="opacity:0"`}/>
+    <path class="lit" pathLength="1" stroke-dasharray="${bf} 1" d="${up}"${bf?"":` style="opacity:0"`}/>
+    <path class="lit aff" pathLength="1" stroke-dasharray="${bf} 1" d="${dn}"${bf?"":` style="opacity:0"`}/>
+    <text x="${(136+x1)/2}" y="${y-6}" text-anchor="middle" font-style="italic">${esc(NV.tract)}</text>
+    ${NV.nodes.map(nd).join("")}${NV.nodes.map(lab).join("")}
+    <circle class="nd nend${tipOn?" on":""}" cx="318" cy="18" r="5"/><circle class="nd aff nend${tipOn?" on":""}" cx="318" cy="86" r="5"/>
+    <text x="324" y="7" text-anchor="end" class="dis${tipOn?" on":""}">${esc(NV.dis)}</text>
+    <text x="324" y="102" text-anchor="end" class="aff${tipOn?" on":""}">${esc(NV.aff)}</text>
+    ${done>0&&!full&&!atBr?`<circle class="halo" cx="${hx}" cy="${y}" r="5"/><circle class="head" cx="${hx}" cy="${y}" r="3.2"/>`:""}
+  </svg>`;
   el.className="spine"+(full?" full":"");
   el.setAttribute("aria-label",`Today's progress: ${done} of ${total} cards. ${stage}.`);
-  el.innerHTML=`<svg viewBox="0 0 ${15*U} ${22*U}" aria-hidden="true">${r}</svg><div class="info"><div class="cap"><b>${esc(stage)}</b><span>${done} of ${total}</span></div><div class="segs">${Array.from({length:n},(_,i)=>`<i class="${i<on?"on":""}"></i>`).join("")}</div><div class="cap"><span>${full?"Done for today. Come back tomorrow.":total?(left===1?"1 card to go":left+" cards to go"):"No cards due right now"}</span></div></div>`;
+  el.innerHTML=`${svg}<div class="cap"><b>${esc(stage)}</b><span>${done} of ${total}${total?` · ${full?"done for today":left===1?"1 to go":left+" to go"}`:" · nothing due"}</span></div>`;
 }
 
 /* ---------- study view ---------- */
@@ -843,12 +937,13 @@ function renderStudy(){
   const typing=wantsTyping(f,face)&&!loadingV;
   const graded=shown&&answerGrade;
   area.innerHTML=`<article class="card ${face}"><div class="band"></div><div class="card-in">
-    <div class="meta"><span class="chip ${face}"><span class="dot"></span>${c?"Clinic":"Recall"}</span><span class="topic">${esc([f.area?AREA_NAME[f.area]:"",f.topic].filter(Boolean).join(" · "))}${s.reps===0&&!s.lapses?" · new":""}${f.level?`<span class="lvl">${f.levelNew?"Deeper · ":""}L${f.level+1}</span>`:""}${isUnverified(f)?`<span class="unv">${verifying.has(f.id)?"AI checking…":"Unverified by AI"}</span>`:f.check&&f.check.via==="study"&&f.check.at>SESSION0?`<span class="unv ok">AI checked</span>`:""}</span></div>
+    <div class="meta"><span class="chip ${face}"><span class="dot"></span>${c?"Clinic":"Recall"}</span><span class="topic">${esc([f.area?AREA_NAME[f.area]:"",f.topic].filter(Boolean).join(" · "))}${s.reps===0&&!s.lapses?" · new":""}${f.level||isMaxed(f)?depthPips(f,true):""}${isUnverified(f)?`<span class="unv">${verifying.has(f.id)?"AI checking…":"Unverified by AI"}</span>`:f.check&&f.check.via==="study"&&f.check.at>SESSION0?`<span class="unv ok">AI checked</span>`:""}</span></div>
+    ${levelBanner(f)}
     ${c?(loadingV?`<div class="stem"><span class="where">New patient</span><span class="spinner"></span>Writing a fresh scenario…</div>`:`<div class="stem"><span class="where">${esc(side.where||"Clinic")}${vr&&vr.status==="ok"?" · new patient":""}</span>${esc(side.stem)}</div>`):""}
     ${loadingV?(c?"":`<p class="status" style="margin:6px 0"><span class="spinner"></span>Rewording the question…</p>`):`<div class="q">${esc(side.q)}</div>`}
     ${imgTag(f.img&&f.img.q)}
     ${shown&&typedAns?`<div class="yours"><span class="flab">Your answer</span><p>${esc(typedAns)}</p>${answerGrade?(answerGrade.status==="pending"?`<p class="status"><span class="spinner"></span>Checking your answer…</p>`:answerGrade.status==="ok"?`<p><span class="verdict ${esc(answerGrade.verdict)}">${esc({correct:"Correct",partial:"Partly right",incorrect:"Not quite"}[answerGrade.verdict]||"Checked")}</span> ${esc(answerGrade.feedback||"")}</p>`:`<p class="status err">${esc(answerGrade.msg)}</p>`):""}</div>`:""}
-    ${shown?`<div class="ans"><p>${esc(side.a)}</p>${f.ctx?`<div class="ctx"><span class="flab">Context</span>${esc(f.ctx)}</div>`:""}${verifyBox(f)}${imgTag(f.img&&f.img.a)}${vOk?`<p class="src" style="margin:0">Original ${c?"scenario":"wording"}: ${esc(c?f.clinic.stem:f.recall.q)}</p>`:""}${f.src||f.pmid?`<div class="cardfoot"><p class="src" style="margin:0">${esc(f.src||"")}</p>${pubmedLink(f)}</div>`:""}</div>`:""}
+    ${shown?`<div class="ans"><p>${esc(side.a)}</p>${builtOn(f)}${f.ctx?`<div class="ctx"><span class="flab">Context</span>${esc(f.ctx)}</div>`:""}${verifyBox(f)}${imgTag(f.img&&f.img.a)}${vOk?`<p class="src" style="margin:0">Original ${c?"scenario":"wording"}: ${esc(c?f.clinic.stem:f.recall.q)}</p>`:""}${f.src||f.pmid?`<div class="cardfoot"><p class="src" style="margin:0">${esc(f.src||"")}</p>${pubmedLink(f)}</div>`:""}</div>`:""}
     <div class="cardfoot"><span></span><button class="link" type="button" id="editCur">Edit card</button></div>
   </div></article>
   <div style="margin-top:14px">${shown?`<div class="rate">${["again","hard","good","easy"].map((g,i)=>`<button type="button" class="${g}${graded&&answerGrade.rating===g?" suggested":""}" data-g="${g}" aria-keyshortcuts="${i+1}"><span>${g[0].toUpperCase()+g.slice(1)}</span><span>${fmtIvl(nextIvl(s,g))}</span></button>`).join("")}</div>
@@ -1044,6 +1139,15 @@ ${JSON.stringify(items)}`,st,$("#sortBtn"),"quick",false,"write");
 };
 
 /* ---------- depth levels ---------- */
+const LEVEL_NAME=["Core fact","Mechanism","Application","Expert nuance"];
+const LEVEL_WHAT=["","the why behind what you knew","exceptions, interactions and complications","trial evidence, controversy and edge cases"];
+function isMaxed(f){return (f.level||0)>=3&&f.s&&f.s.ivl>=(meta.settings.deepenAt||21)||(f.deepMax&&f.s&&f.s.ivl>=(meta.settings.deepenAt||21))}
+function depthPips(f,label){const l=f.level||0,mx=isMaxed(f);return `<span class="depth${mx?" max":""}" title="Depth level ${l+1} of 4${mx?", mastered":""}" aria-label="Depth level ${l+1} of 4${mx?", mastered":""}">${[0,1,2,3].map(i=>`<i class="${i<=l?"on":""}"></i>`).join("")}${label?`<b>${mx?"Mastered":"L"+(l+1)}</b>`:""}</span>`}
+function levelBanner(f){
+  if(f.levelNew&&f.level)return `<div class="lvlup" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg><div class="tx"><b>Mastered · now level ${f.level+1} of 4</b><span>${esc(LEVEL_NAME[f.level])}: ${esc(LEVEL_WHAT[f.level])}</span></div></div>`;
+  return ""}
+function builtOn(f){const p=f.levels&&f.levels[f.levels.length-1];if(!p||!f.levelNew)return "";
+  return `<div class="built"><span class="flab">Builds on level ${f.level} you mastered</span><b>${esc(p.recall.q)}</b> ${esc(p.recall.a)}</div>`}
 const deepening=new Set();
 const LEVEL_GUIDE=["",
  "LEVEL 2, mechanism: the WHY behind what they know: mechanism of action, physiology, pharmacokinetics, or the reason a threshold or rule exists. Example: from \"drug X acts on receptor Y\" to why that receptor action causes its signature side effect.",
@@ -1518,7 +1622,7 @@ function renderDeck(){
   $("#genBtn").disabled=!missing;
   const el=$("#deckList");
   const itemHTML=f=>{const s=sched(f);const due=s.reps===0?(s.lapses?"relearn":"new"):s.due<=t?"due":"in "+(s.due-t)+"d";
-    return `<button type="button" class="item" data-id="${esc(f.id)}"><div><div class="t">${esc(f.recall.q.length>90?f.recall.q.slice(0,88)+"…":f.recall.q)}</div><div class="s">${esc([f.area?AREA_NAME[f.area]:"Unsorted",f.topic,rw(f)?"":"fixed wording"].filter(Boolean).join(" · "))}${f.level?`<span class="lvl">L${f.level+1}</span>`:""}</div><div class="faces"><i class="r"></i><i class="${f.clinic?"c":""}"></i></div></div><div class="due">${due}</div></button>`};
+    return `<button type="button" class="item" data-id="${esc(f.id)}"><div><div class="t">${esc(f.recall.q.length>90?f.recall.q.slice(0,88)+"…":f.recall.q)}</div><div class="s">${esc([f.area?AREA_NAME[f.area]:"Unsorted",f.topic,rw(f)?"":"fixed wording"].filter(Boolean).join(" · "))}${f.level||isMaxed(f)?depthPips(f,true):""}</div><div class="faces"><i class="r"></i><i class="${f.clinic?"c":""}"></i></div></div><div class="due">${due}</div></button>`};
   if(!list.length){el.innerHTML=`<p class="more">${facts.size?"No cards match.":"No cards yet. Import from Anki below, or use Ask and Distill."}</p>`;return}
   if(flt==="all"&&!q&&(!da||da==="all")){renderGroups(el,list,itemHTML);return}
   el.innerHTML=list.slice(0,deckLimit).map(itemHTML).join("")+
