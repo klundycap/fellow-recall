@@ -386,6 +386,24 @@ nav.tabs button[aria-current=page]{color:var(--recall);background:transparent;bo
 .ritem .tcards{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .q-chip.landmark{background:var(--clinic-soft);color:var(--clinic)}
 #readFilter{width:auto}
+.ritem .chev{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;transition:transform .15s}
+.ritem .rhd[aria-expanded=true] .chev{transform:rotate(90deg)}
+.ritem .rhd>div{flex:1;min-width:0}
+.ritem .rr{display:flex;gap:8px;align-items:center;flex:0 0 auto}
+.ritem mark,.saved mark{background:color-mix(in srgb,var(--clinic) 30%,transparent);color:inherit;border-radius:2px}
+.savedbox{display:flex;flex-direction:column;gap:8px}
+.savedbox h3{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0}
+.saved{background:var(--surface-2);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
+.saved .sh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.saved .st{font-weight:600;overflow-wrap:anywhere}
+.saved a.st{color:var(--recall);text-decoration:none}
+.saved .sx{white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.saved.full .sx{display:block}
+.saved .sm{font-size:11.5px;color:var(--muted);display:flex;gap:12px;align-items:center}
+.saved .sm .link{font-size:11.5px}
+.saveform{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px}
+.shpick{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}
+.shpick label{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:14px}
 .ritem .row{flex-wrap:wrap}.ritem .row .primary{flex:1 1 auto}
 html{-webkit-text-size-adjust:100%}body{margin:0}:root{padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}
 </style>
@@ -446,13 +464,13 @@ html{-webkit-text-size-adjust:100%}body{margin:0}:root{padding-top:env(safe-area
   <section class="view" id="v-read" hidden>
     <header class="top"><div><h1>Reading</h1><p class="sub">Topics you want to read up on, with your notes. Claude finds the trials worth knowing for each.</p></div></header>
     <form class="panel" id="readForm">
-      <label class="lab" for="readTopic">Topic to review</label>
-      <input type="text" id="readTopic" maxlength="200" placeholder="e.g. SCS for painful diabetic neuropathy">
-      <label class="lab" for="readNote">Notes (optional)</label>
-      <textarea id="readNote" style="min-height:60px" maxlength="4000" placeholder="What you want to know, or what came up in clinic"></textarea>
-      <div class="row"><button class="primary" type="submit">Add to reading list</button></div>
+      <label class="lab" for="readTopic">Add a topic to review</label>
+      <div style="display:flex;gap:8px"><input type="text" id="readTopic" maxlength="200" placeholder="e.g. SCS for painful diabetic neuropathy" style="flex:1;min-width:0"><button class="primary" type="submit">Add</button></div>
+      <div id="readNoteWrap" hidden><label class="lab" for="readNote">Notes (optional)</label>
+      <textarea id="readNote" style="min-height:60px;margin-top:6px" maxlength="4000" placeholder="What you want to know, or what came up in clinic"></textarea></div>
     </form>
-    <div class="toolbar" style="margin-top:14px;align-items:center;justify-content:space-between"><span class="note" id="readCount"></span><select id="readFilter" aria-label="Show"><option value="open">To review</option><option value="done">Done</option><option value="all">All</option></select></div>
+    <div class="toolbar" style="margin-top:14px"><input type="search" id="readSearch" placeholder="Search topics, notes and saved articles" aria-label="Search reading list" style="flex:1;min-width:0"><select id="readFilter" aria-label="Show"><option value="open">To review</option><option value="done">Done</option><option value="all">All</option></select></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:-2px 2px 8px"><span class="note" id="readCount"></span><button type="button" class="link" id="readCollapse" hidden>Collapse all</button></div>
     <div class="list" id="readList"></div>
   </section>
 
@@ -559,8 +577,8 @@ html{-webkit-text-size-adjust:100%}body{margin:0}:root{padding-top:env(safe-area
 
 <div id="sheetRoot"></div>
 
-<script src="anthropic-sdk.js?v=25"></script>
-<script src="shim.js?v=25"></script>
+<script src="anthropic-sdk.js?v=26"></script>
+<script src="shim.js?v=26"></script>
 <script>
 "use strict";
 const use=n=>{try{return window.claude?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
@@ -2078,7 +2096,7 @@ function renderStats(){
 
 /* ---------- reading list ---------- */
 // meta.reading: [{id,title,notes,area,card,created,done,trials:{at,summary,list:[{citation,year,design,n,finding,quality,bias,why,landmark,pmid,pubmed_query,read}]}}]
-let readOpen=null;const readCards=new Map();
+const readOpenSet=new Set(),readClosedQ=new Set();let readQ="";const readCards=new Map();
 function readItems(){return meta.reading||(meta.reading=[])}
 function addReading(title,notes,extra){const t=String(title||"").trim().slice(0,200);if(!t)return null;
   const it=Object.assign({id:uid(),title:t,notes:String(notes||"").slice(0,4000),created:Date.now(),done:false},extra||{});
@@ -2090,43 +2108,89 @@ function readFromCard(f){
   toast("Added to your reading list");
 }
 $("#readForm").onsubmit=e=>{e.preventDefault();const t=$("#readTopic").value.trim();if(!t){$("#readTopic").focus();return}
-  const it=addReading(t,$("#readNote").value.trim());$("#readTopic").value="";$("#readNote").value="";readOpen=it.id;
+  const it=addReading(t,$("#readNote").value.trim());$("#readTopic").value="";$("#readNote").value="";$("#readNoteWrap").hidden=true;
   if($("#readFilter").value==="done")$("#readFilter").value="open";renderReading();toast("Added to your reading list")};
 $("#readFilter").onchange=()=>renderReading();
+$("#readTopic").addEventListener("input",()=>{if($("#readTopic").value.trim())$("#readNoteWrap").hidden=false});
+$("#readSearch").oninput=()=>{readQ=norm($("#readSearch").value);readClosedQ.clear();renderReading()};
+$("#readCollapse").onclick=()=>{readOpenSet.clear();if(readQ)readItems().forEach(r=>readClosedQ.add(r.id));renderReading()};
 autoGrow($("#readNote"));
 function trialLink(x){const pm=cleanPmid(x.pmid),q=String(x.pubmed_query||x.citation||"").trim();
   return pm?`<a class="pm" href="https://pubmed.ncbi.nlm.nih.gov/${pm}/" target="_blank" rel="noopener noreferrer">PubMed ↗</a>`:`<a class="pm" href="https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">Find on PubMed ↗</a>`}
+function readHay(r){return norm([r.title,r.notes,...(r.saved||[]).flatMap(x=>[x.title,x.url,x.text]),...((r.trials&&r.trials.list)||[]).flatMap(x=>[x.citation,x.finding,x.why])].join(" \n "))}
+function hl(t){t=esc(t);if(!readQ)return t;const words=readQ.split(" ").filter(w=>w.length>1).map(w=>esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));if(!words.length)return t;
+  return t.replace(new RegExp("("+words.join("|")+")","gi"),"<mark>$1</mark>")}
+function readMatch(r){if(!readQ)return true;const h=readHay(r);return readQ.split(" ").every(w=>h.includes(w))}
+const CHEV='<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+function shortUrl(u){try{const x=new URL(u);return (x.hostname.replace(/^www\./,"")+x.pathname).replace(/\/$/,"").slice(0,60)}catch(e){return String(u).slice(0,60)}}
+function safeUrl(u){u=String(u||"").trim();return /^https?:\/\//i.test(u)?u:""}
 function renderReading(){
   const L=readItems(),fl=$("#readFilter").value,el=$("#readList");
   const open=L.filter(r=>!r.done).length;
-  $("#readCount").textContent=L.length?`${open} to review · ${L.length-open} done`:"";
-  const shown=L.filter(r=>fl==="all"||(fl==="done"?r.done:!r.done));
-  if(!shown.length){el.innerHTML=`<div class="empty" style="padding:24px 8px"><p>${fl==="done"?"Nothing marked done yet.":L.length?"All caught up.":"Add a topic above, or tap “Add to reading list” on any card while you study."}</p></div>`;return}
+  const shown=L.filter(r=>readQ?readMatch(r):(fl==="all"||(fl==="done"?r.done:!r.done)));
+  $("#readCount").textContent=readQ?`${shown.length} topic${shown.length===1?"":"s"} match`:L.length?`${open} to review · ${L.length-open} done`:"";
+  $("#readFilter").disabled=!!readQ;
+  const isOpen=r=>readQ?!readClosedQ.has(r.id):readOpenSet.has(r.id);
+  $("#readCollapse").hidden=!shown.some(isOpen);
+  if(!shown.length){el.innerHTML=`<div class="empty" style="padding:24px 8px"><p>${readQ?"Nothing matches that search.":fl==="done"?"Nothing marked done yet.":L.length?"All caught up.":"Add a topic above, or tap “Add to reading list” on any card while you study."}</p></div>`;return}
   el.innerHTML="";
   shown.forEach(r=>{
     const d=document.createElement("div");d.className="ritem"+(r.done?" done":"");
-    const T=r.trials&&Array.isArray(r.trials.list)?r.trials.list:[];const nRead=T.filter(x=>x.read).length;
-    const isOpen=readOpen===r.id;
-    d.innerHTML=`<button type="button" class="rhd" aria-expanded="${isOpen}"><div><div class="rt">${esc(r.title)}</div><div class="rm">${esc([r.area&&AREA_NAME[r.area]?AREA_NAME[r.area]:"",new Date(r.created).toLocaleDateString(undefined,{month:"short",day:"numeric"})].filter(Boolean).join(" · "))}${r.notes?" · has notes":""}</div></div>${T.length?`<span class="rc">${nRead}/${T.length} read</span>`:""}</button>`;
-    d.querySelector(".rhd").onclick=()=>{readOpen=isOpen?null:r.id;renderReading()};
-    if(isOpen){
+    const T=r.trials&&Array.isArray(r.trials.list)?r.trials.list:[];const nRead=T.filter(x=>x.read).length;const S=r.saved||[];
+    const op=isOpen(r);
+    d.innerHTML=`<button type="button" class="rhd" aria-expanded="${op}"><div><div class="rt">${hl(r.title)}</div><div class="rm">${esc([r.area&&AREA_NAME[r.area]?AREA_NAME[r.area]:"",new Date(r.created).toLocaleDateString(undefined,{month:"short",day:"numeric"}),S.length?S.length+" saved":"",r.notes?"notes":"",r.done?"done":""].filter(Boolean).join(" · "))}</div></div><span class="rr">${T.length?`<span class="rc">${nRead}/${T.length} read</span>`:""}${CHEV}</span></button>`;
+    d.querySelector(".rhd").onclick=()=>{if(readQ){op?readClosedQ.add(r.id):readClosedQ.delete(r.id)}else{op?readOpenSet.delete(r.id):readOpenSet.add(r.id)}renderReading()};
+    if(op){
       const b=document.createElement("div");b.className="rbody";
       b.innerHTML=`<div class="field"><label class="lab">Topic</label><input type="text" data-k="title" maxlength="200" aria-label="Topic"></div>
         <div class="field"><label class="lab">Notes</label><textarea data-k="notes" maxlength="4000" aria-label="Notes" placeholder="What you want to know, what you've read so far"></textarea></div>
+        <div class="savedbox"><h3>Saved articles and snippets${S.length?` (${S.length})`:""}</h3><div data-k="saved" class="savedbox"></div>
+          <button type="button" class="ghost" data-x="addsaved" style="align-self:flex-start">+ Save an article or snippet</button></div>
         <div class="row"><button class="primary" type="button" data-x="find">${T.length?"Refresh trials":"Find key trials"}</button><button class="ghost" type="button" data-x="done">${r.done?"Reopen":"Done"}</button><button class="ghost" type="button" data-x="del">Delete</button></div>
         <p class="status" data-k="st"></p><div data-k="tr"></div>`;
       const ti=b.querySelector("[data-k=title]"),no=b.querySelector("[data-k=notes]");ti.value=r.title;no.value=r.notes||"";autoGrow(no);
       let nt;const save=()=>{clearTimeout(nt);nt=setTimeout(()=>{r.title=ti.value.trim()||r.title;r.notes=no.value;touchMeta();d.querySelector(".rt").textContent=r.title},500)};
       ti.oninput=save;no.oninput=save;
-      b.querySelector("[data-x=done]").onclick=()=>{r.done=!r.done;r.doneAt=r.done?Date.now():undefined;if(r.done)readOpen=null;touchMeta();renderReading();toast(r.done?"Marked done":"Back on your list")};
+      renderSaved(r,b.querySelector("[data-k=saved]"));
+      b.querySelector("[data-x=addsaved]").onclick=e=>saveForm(r,e.target);
+      b.querySelector("[data-x=done]").onclick=()=>{r.done=!r.done;r.doneAt=r.done?Date.now():undefined;if(r.done)readOpenSet.delete(r.id);touchMeta();renderReading();toast(r.done?"Marked done":"Back on your list")};
       b.querySelector("[data-x=del]").onclick=e=>{if(e.target.dataset.sure!=="1"){e.target.dataset.sure="1";e.target.textContent="Tap again to delete";return}
-        meta.reading=readItems().filter(x=>x!==r);readOpen=null;touchMeta();renderReading();toast("Deleted")};
+        meta.reading=readItems().filter(x=>x!==r);readOpenSet.delete(r.id);touchMeta();renderReading();toast("Deleted")};
       b.querySelector("[data-x=find]").onclick=e=>findTrials(r,b.querySelector("[data-k=st]"),e.target);
       renderTrials(r,b.querySelector("[data-k=tr]"));
       d.appendChild(b);
     }
     el.appendChild(d);
   });
+}
+function renderSaved(r,box){
+  const S=r.saved||[];box.innerHTML="";
+  S.forEach(x=>{const d=document.createElement("div");d.className="saved";const u=safeUrl(x.url);
+    const title=x.title||(u?shortUrl(u):"");
+    d.innerHTML=`${title?`<div class="sh">${u?`<a class="st" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${hl(title)} ↗</a>`:`<span class="st">${hl(title)}</span>`}</div>`:""}${x.text?`<div class="sx">${hl(x.text)}</div>`:""}
+      <div class="sm"><span>${esc(new Date(x.added).toLocaleDateString(undefined,{month:"short",day:"numeric"}))}${x.from==="trial"?" · from key trials":x.from==="share"?" · shared":""}</span>${x.text&&x.text.length>220?`<button type="button" class="link" data-x="more">More</button>`:""}<button type="button" class="link" data-x="edit">Edit</button><button type="button" class="link" data-x="del">Remove</button></div>`;
+    const m=d.querySelector("[data-x=more]");if(m)m.onclick=()=>{d.classList.toggle("full");m.textContent=d.classList.contains("full")?"Less":"More"};
+    d.querySelector("[data-x=edit]").onclick=()=>saveForm(r,d,x);
+    d.querySelector("[data-x=del]").onclick=e=>{if(e.target.dataset.sure!=="1"){e.target.dataset.sure="1";e.target.textContent="Tap again to remove";return}
+      r.saved=S.filter(y=>y!==x);touchMeta();renderReading();toast("Removed")};
+    box.appendChild(d)});
+}
+function saveForm(r,anchor,x){
+  const f=document.createElement("div");f.className="saveform";
+  f.innerHTML=`<label class="lab">Link (optional)</label><input type="text" data-k="u" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://pubmed.ncbi.nlm.nih.gov/…">
+    <label class="lab">Snippet or note</label><textarea data-k="t" maxlength="8000" placeholder="Paste the abstract, a key result, or a quote"></textarea>
+    <label class="lab">Title (optional)</label><input type="text" data-k="h" maxlength="300" placeholder="e.g. Petersen, JAMA Neurol 2021">
+    <div class="row"><button class="primary" type="button" data-x="ok">${x?"Save changes":"Save"}</button><button class="ghost" type="button" data-x="cancel">Cancel</button></div>`;
+  const U=f.querySelector("[data-k=u]"),Tx=f.querySelector("[data-k=t]"),H=f.querySelector("[data-k=h]");
+  if(x){U.value=x.url||"";Tx.value=x.text||"";H.value=x.title||""}autoGrow(Tx);
+  anchor.replaceWith(f);(x?Tx:U).focus();
+  f.querySelector("[data-x=cancel]").onclick=()=>renderReading();
+  f.querySelector("[data-x=ok]").onclick=()=>{let u=U.value.trim(),t=Tx.value.trim(),h=H.value.trim();
+    if(!u&&/^https?:\/\/\S+$/i.test(t)){u=t;t=""}
+    if(u&&!/^https?:\/\//i.test(u))u="https://"+u;
+    if(!u&&!t&&!h){toast("Add a link or a snippet first.");return}
+    if(x)Object.assign(x,{url:u,text:t,title:h});else(r.saved||(r.saved=[])).unshift({id:uid(),url:u,text:t,title:h,added:Date.now()});
+    touchMeta();renderReading();toast(x?"Saved changes":"Saved to "+r.title.slice(0,40))};
 }
 function renderTrials(r,box){
   const T=r.trials&&Array.isArray(r.trials.list)?r.trials.list:[];box.innerHTML="";if(!T.length)return;
@@ -2135,9 +2199,12 @@ function renderTrials(r,box){
   ev.innerHTML=`<div class="meta"><h3>Key trials</h3><span class="note">${esc(new Date(r.trials.at).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}))}</span></div>${r.trials.summary?`<p style="margin:0;font-size:13.5px">${esc(r.trials.summary)}</p>`:""}<ol></ol>`;
   const ol=ev.querySelector("ol");
   T.forEach((x,i)=>{const li=document.createElement("li");if(x.read)li.className="read";
-    li.innerHTML=`<span class="cite">${esc(x.citation)}</span> ${trialLink(x)}<div class="tags">${x.landmark?`<span class="q-chip landmark">Landmark</span>`:""}${x.design?`<span class="q-chip">${esc(x.design)}</span>`:""}${x.n?`<span class="q-chip">n = ${esc(x.n)}</span>`:""}${x.quality?`<span class="q-chip ${esc(qk(x.quality))}">${esc(x.quality)} quality</span>`:""}</div>${esc(x.finding||"")}${x.why?`<div class="why"><b>Why it matters:</b> ${esc(x.why)}</div>`:""}${x.bias?`<div class="bias">Bias: ${esc(x.bias)}</div>`:""}
-      <div class="tacts"><button type="button" class="link" data-x="read">${x.read?"Mark unread":"Mark read"}</button><button type="button" class="link" data-x="card">Make a card</button></div><p class="status" data-k="cst" style="margin:4px 0 0"></p><div class="tcards"></div>`;
+    li.innerHTML=`<span class="cite">${hl(x.citation)}</span> ${trialLink(x)}<div class="tags">${x.landmark?`<span class="q-chip landmark">Landmark</span>`:""}${x.design?`<span class="q-chip">${esc(x.design)}</span>`:""}${x.n?`<span class="q-chip">n = ${esc(x.n)}</span>`:""}${x.quality?`<span class="q-chip ${esc(qk(x.quality))}">${esc(x.quality)} quality</span>`:""}</div>${esc(x.finding||"")}${x.why?`<div class="why"><b>Why it matters:</b> ${esc(x.why)}</div>`:""}${x.bias?`<div class="bias">Bias: ${esc(x.bias)}</div>`:""}
+      <div class="tacts"><button type="button" class="link" data-x="read">${x.read?"Mark unread":"Mark read"}</button><button type="button" class="link" data-x="card">Make a card</button><button type="button" class="link" data-x="save">${(r.saved||[]).some(y=>y.trial===x.citation)?"Saved":"Save"}</button></div><p class="status" data-k="cst" style="margin:4px 0 0"></p><div class="tcards"></div>`;
     li.querySelector("[data-x=read]").onclick=()=>{x.read=!x.read;touchMeta();renderReading()};
+    li.querySelector("[data-x=save]").onclick=()=>{if((r.saved||[]).some(y=>y.trial===x.citation)){toast("Already saved");return}
+      const pm=cleanPmid(x.pmid),u=pm?`https://pubmed.ncbi.nlm.nih.gov/${pm}/`:`https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(String(x.pubmed_query||x.citation))}`;
+      (r.saved||(r.saved=[])).unshift({id:uid(),title:x.citation,url:u,text:[x.finding,x.why].filter(Boolean).join("\n"),added:Date.now(),from:"trial",trial:x.citation});touchMeta();renderReading();toast("Saved")};
     const cardsBox=li.querySelector(".tcards"),kept=readCards.get(r.id+"#"+i);if(kept)cardsBox.appendChild(kept);
     li.querySelector("[data-x=card]").onclick=e=>cardFromTrial(r,x,i,li.querySelector("[data-k=cst]"),e.target,cardsBox);
     ol.appendChild(li)});
@@ -2186,6 +2253,37 @@ Reply with JSON only, no prose around it, in this shape:
   box.innerHTML="";box.appendChild(wrap);readCards.set(r.id+"#"+i,wrap);
 }
 
+/* shared from another app (Android share sheet -> manifest share_target) */
+let pendingShare=null;
+(function(){const P=new URLSearchParams(location.search);if(!P.has("url")&&!P.has("text")&&!P.has("title"))return;
+  let url=P.get("url")||"",text=P.get("text")||"",title=P.get("title")||"";
+  if(!url){const m=text.match(/https?:\/\/\S+/);if(m){url=m[0];text=text.replace(m[0],"").trim()}}
+  pendingShare={url:url.trim(),text:text.trim(),title:title.trim()};window.history.replaceState(null,"",location.pathname)})();
+function openShareSheet(sh){
+  const root=$("#sheetRoot");const L=readItems().filter(r=>!r.done);
+  root.innerHTML=`<div class="sheet-wrap"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <div class="grab"></div><h2 id="shTitle">Save to reading list</h2>
+    <label class="lab" for="shH">Title</label><input type="text" id="shH" maxlength="300">
+    <label class="lab" for="shU">Link</label><input type="text" id="shU" inputmode="url" autocapitalize="off" spellcheck="false">
+    <label class="lab" for="shT">Snippet or note</label><textarea id="shT" maxlength="8000" placeholder="Optional: paste a key result or quote"></textarea>
+    <span class="lab">Topic</span>
+    <div class="shpick">${L.map((r,i)=>`<label><input type="radio" name="shTopic" value="${esc(r.id)}"${i===0?" checked":""}>${esc(r.title)}</label>`).join("")}
+      <label><input type="radio" name="shTopic" value="__new"${L.length?"":" checked"}>New topic</label></div>
+    <input type="text" id="shNew" maxlength="200" placeholder="New topic name"${L.length?" hidden":""}>
+    <div class="row"><button class="primary" type="button" id="shOk">Save</button><button class="ghost" type="button" id="shCancel">Cancel</button></div></div></div>`;
+  $("#shH").value=sh.title;$("#shU").value=sh.url;$("#shT").value=sh.text;autoGrow($("#shT"));
+  root.querySelectorAll("[name=shTopic]").forEach(x=>x.onchange=()=>{$("#shNew").hidden=root.querySelector("[name=shTopic]:checked").value!=="__new";if(!$("#shNew").hidden)$("#shNew").focus()});
+  const close=()=>{root.innerHTML=""};
+  root.querySelector(".sheet-wrap").onclick=e=>{if(e.target.classList.contains("sheet-wrap"))close()};
+  $("#shCancel").onclick=close;
+  $("#shOk").onclick=()=>{const v=root.querySelector("[name=shTopic]:checked").value;let r;
+    if(v==="__new"){const n=$("#shNew").value.trim()||$("#shH").value.trim();if(!n){$("#shNew").hidden=false;$("#shNew").focus();toast("Name the new topic.");return}r=addReading(n,"")}
+    else r=readItems().find(x=>x.id===v);
+    let u=$("#shU").value.trim();if(u&&!/^https?:\/\//i.test(u))u="https://"+u;
+    (r.saved||(r.saved=[])).unshift({id:uid(),url:u,text:$("#shT").value.trim(),title:$("#shH").value.trim(),added:Date.now(),from:"share"});
+    touchMeta();close();readOpenSet.add(r.id);go("read");toast("Saved to "+r.title.slice(0,40))};
+}
+
 /* ---------- navigation ---------- */
 let lastView="study";
 function go(v){
@@ -2219,6 +2317,7 @@ function renderAll(){
   // today's progress comes from the review log, so it survives reloads and resets at local midnight
   {const L=meta.log&&meta.log[String(today())];done=L?Math.max(0,L.n|0):0;good=L?Math.max(0,L.ok|0):0}shownDay=today();
   cur=null;buildQueue();showNext();if(!$("#v-deck").hidden)renderDeck();
+  if(pendingShare){const sh=pendingShare;pendingShare=null;go("read");openShareSheet(sh)}
 }
 setTimeout(()=>{setupReminder(false);if(/[?&]review=new/.test(location.search)){window.history.replaceState(null,"",location.pathname);setTimeout(reviewNewToday,600)}},1200);
 setInterval(()=>{if(!$("#v-study").hidden)renderNewPill()},60000);

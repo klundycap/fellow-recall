@@ -4,6 +4,15 @@
  "description": "Pain medicine flashcards with recall and clinic faces.",
  "start_url": "./",
  "scope": "./",
+ "share_target": {
+  "action": "./",
+  "method": "GET",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "url": "url"
+  }
+ },
  "display": "standalone",
  "orientation": "portrait",
  "background_color": "#F4F5F6",
