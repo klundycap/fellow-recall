@@ -344,24 +344,11 @@ nav.tabs button[aria-current=page]{color:var(--recall);background:transparent;bo
 .toast{border-radius:8px}
 .lightbox img,.cimg{border-radius:6px}
 
-/* pixel spine progress */
-.spine.pix{display:flex;justify-content:center;padding:8px 14px;border-radius:10px}
-.spine.pix svg{flex:none;height:96px;width:auto;max-width:100%;display:block;shape-rendering:crispEdges}
-.spine.pix .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
-.spine.pix .cap{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin:0}
-.spine.pix .cap b{color:var(--fg);font-weight:600;font-size:14px}
-.spine.pix .segs{display:flex;gap:3px}.spine.pix .segs i{flex:1;height:6px;border-radius:1px;background:var(--line)}.spine.pix .segs i.on{background:var(--recall)}
-.pix .sac{fill:var(--clinic)}.pix .vb{fill:color-mix(in srgb,var(--fg) 22%,var(--surface))}.pix .vb.on{fill:var(--recall)}
-.pix .tp{fill:color-mix(in srgb,var(--fg) 15%,var(--surface))}.pix .tp.on{fill:color-mix(in srgb,var(--recall) 50%,var(--surface))}
-.pix .disc{fill:color-mix(in srgb,var(--clinic) 25%,var(--surface))}
-.pix .occ{fill:var(--clinic)}.pix .il{fill:color-mix(in srgb,var(--clinic) 55%,var(--surface))}.pix .sac{fill:var(--clinic)}.pix .fo{fill:var(--surface)}
-.pix .sp{fill:color-mix(in srgb,var(--fg) 30%,var(--line))}.pix .sp.on{fill:color-mix(in srgb,var(--recall) 60%,#000)}
-.pix .rib{fill:color-mix(in srgb,var(--fg) 13%,var(--surface))}.pix .rib.on{fill:color-mix(in srgb,var(--recall) 45%,var(--surface))}.pix .spark{fill:#E9B949}
-.pix .pop{animation:px-pop .5s steps(3)}
-@keyframes px-pop{from{opacity:.2}to{opacity:1}}
-.spine.pix.full .spark{animation:px-blink 1.2s steps(2) infinite}.spine.pix.full .spark:nth-of-type(2n){animation-delay:.6s}
-@keyframes px-blink{0%{opacity:1}50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.spine.pix .spark,.pix .pop{animation:none}}
+/* progress bar */
+.spine.bar{display:block;height:6px;padding:0;border:0;border-radius:3px;background:var(--line);overflow:hidden;margin:0 0 10px}
+.spine.bar i{display:block;height:100%;background:var(--recall);border-radius:3px;transition:width .3s}
+.spine.bar.full i{background:var(--good)}
+@media (prefers-reduced-motion:reduce){.spine.bar i{transition:none}}
 /* depth levels: pips + "mastered, now deeper" banner */
 .depth{display:inline-flex;align-items:center;gap:2px;margin-left:8px;vertical-align:1px}
 .depth i{width:9px;height:4px;border-radius:1px;background:var(--line)}
@@ -850,42 +837,14 @@ rating: incorrect = again, partial = hard, correct = good, correct and complete 
   if(answerGrade===g&&cur&&cur.id===f.id&&shown)renderStudy();
 }
 
-/* ---------- pixel spine: today's progress, sacrum to C1 ---------- */
-// Posterior view: 5 lumbar, 12 thoracic with ribs, 7 cervical, on a pelvis. One vertebra lights per 1/24 of today's cards.
-const SPINE_LV=[...Array.from({length:5},(_,i)=>"L"+(5-i)),...Array.from({length:12},(_,i)=>"T"+(12-i)),...Array.from({length:7},(_,i)=>"C"+(7-i))];
-const RIB_LEN=[6,8,10,12,13,14,14,14,13,11,7,5];
-let lastLit=-1;
-function spineSprite(lit,full){
-  // 44 x 86 pixel grid, midline between columns 21 and 22
-  let r="";const U=2,M=44;const px=(x,y,w,h,c)=>{if(w>0&&h>0)r+=`<rect x="${x*U}" y="${y*U}" width="${w*U}" height="${h*U}" class="${c}"/>`};
-  const both=(x,y,w,h,c)=>{px(x,y,w,h,c);px(M-x-w,y,w,h,c)};
-  // pelvis: iliac wings with ischium and pubic rami, obturator foramina, sacrum and coccyx
-  [[70,6,11],[71,4,13],[72,3,15],[73,2,16],[74,2,16],[75,3,16],[76,4,16],[77,5,16],[78,7,16],[79,9,17],[80,10,15],[81,9,15],[82,9,14],[83,10,19],[84,12,20]].forEach(([y,a,b])=>both(a,y,b-a+1,1,"il"));
-  both(11,81,2,2,"fo");
-  [10,10,8,8,6,6,4,4,2,2].forEach((w,i)=>px(22-w/2,72+i,w,1,"sac"));[[20,73],[23,73],[20,75],[23,75],[21,77],[22,77]].forEach(([x,y])=>px(x,y,1,1,"fo"));px(21,82,2,1,"sac");px(21,83,2,1,"sac");
-  const V=[];// bottom-up: [y,h,w,kind,ribIndex]
-  for(let k=5;k>=1;k--)V.push([52+(k-1)*4,3,k>=4?10:8,"L"]);
-  for(let k=12;k>=1;k--)V.push([16+(k-1)*3,2,k>4?6:4,"T",k-1]);
-  for(let k=7;k>=1;k--)V.push([2+(k-1)*2,1,k===1?8:k===2?6:4,"C"]);
-  V.forEach(([y,h,w,kind,ri],i)=>{const on=i<lit,nw=on&&i===lit-1&&lastLit>=0&&lit!==lastLit,o=on?" on":"";
-    if(kind==="T"){const L=RIB_LEN[ri],x0=22+w/2;for(let d=0;d<L;d++){const yy=y+Math.floor(d*.4)+(d>=L-2?1:0)+(d>=L-1&&ri<10?1:0);px(x0+d,yy,1,1,"rib"+o);px(M-1-(x0+d),yy,1,1,"rib"+o)}}
-    if(kind==="L")both(22-w/2-3,y+1,3,1,"tp"+o);
-    if(kind==="C"&&w===4)both(22-w/2-1,y,1,1,"tp"+o);
-    px(22-w/2,y,w,h,"vb"+o+(nw?" pop":""));px(21,y+h-1,2,1,"sp"+o);
-    if(kind!=="C"||y<14)px(22-w/2+1,y+h,w-2,1,"disc")});
-  if(full){px(16,0,12,1,"occ");both(15,1,1,1,"occ");[[4,4],[38,7],[6,13],[37,16]].forEach(([a,b])=>px(a,b,1,1,"spark"))}
-  return `<svg viewBox="0 0 ${86*U} ${M*U}" aria-hidden="true"><g transform="translate(${86*U} 0) rotate(90)">${r}</g></svg>`;
-}
+/* ---------- today's progress: a plain bar ---------- */
 function renderSpine(done,left){
   const el=$("#spine");if(!el)return;
   if(!facts.size){el.hidden=true;return}el.hidden=false;
-  const total=done+left,f=total?done/total:0,full=total>0&&left===0;
-  const lit=done?Math.min(24,Math.floor(f*24+1e-9)):0;
-  const svg=spineSprite(lit,full);lastLit=lit;
-  const stage=!total?"nothing due":full?"done, up to C1":!lit?"at the sacrum":"up to "+SPINE_LV[lit-1];
-  el.className="spine pix"+(full?" full":"");
-  el.setAttribute("aria-label",`Today's progress: ${done} of ${total} cards, ${stage}.`);
-  el.innerHTML=svg;
+  const total=done+left,pct=total?Math.round(done/total*100):0;
+  el.className="spine bar"+(total&&!left?" full":"");
+  el.setAttribute("aria-label",`Today's progress: ${done} of ${total} cards.`);
+  el.innerHTML=`<i style="width:${pct}%"></i>`;
 }
 
 /* ---------- study view ---------- */
