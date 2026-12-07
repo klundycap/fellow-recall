@@ -92,25 +92,24 @@ self.addEventListener("message",e=>{if(e.data&&e.data.fr==="remind-now")e.waitUn
 self.addEventListener("notificationclick",e=>{e.notification.close();const url=(e.notification.data&&e.notification.data.url)||"./";
   e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>{for(const c of cs){if("focus" in c){c.postMessage({fr:"review-new"});return c.focus()}}return self.clients.openWindow(url)}))});
 '''%(VERSION,VERSION,VERSION))
-# icons: a sensory neuron on dark slate (matches the impulse progress art):
-# free nerve ending -> axon with a DRG cell body on its stalk -> fork into two branches
+# icons: a pixel spine on dark slate, lit teal with a copper sacrum (matches the progress art)
 def icon(size,maskable=False):
-    S=size*8;BG=(20,24,31,255);TEAL=(79,179,166,255);COP=(222,138,97,255);DIM=(70,80,92,255)
-    im=Image.new("RGBA",(S,S),BG if maskable else (0,0,0,0));d=ImageDraw.Draw(im)
+    G=32;BG=(20,24,31,255);T=(79,179,166,255);TL=(40,96,90,255);C=(222,138,97,255);DS=(70,58,52,255);Y=(233,185,73,255)
+    px={}
+    def rect(x,y,w,h,c):
+        for i in range(x,x+w):
+            for j in range(y,y+h):px[(i,j)]=c
+    rect(11,26,10,1,C);rect(12,27,8,1,C);rect(13,28,6,1,C);rect(15,29,2,1,C)
+    for i in range(8):
+        y=23-i*3;w=10 if i<2 else 8 if i<6 else 6;x=16-w//2
+        rect(x,y,w,2,T);rect(x-1,y,1,1,TL);rect(x+w,y,1,1,TL);rect(x+1,y+2,w-2,1,DS)
+    rect(13,0,6,1,C);rect(12,1,1,1,C);rect(19,1,1,1,C)
+    for (a,b) in [(6,3),(25,5),(7,9),(24,11)]:px[(a,b)]=Y
+    S=size*8;im=Image.new("RGBA",(S,S),BG if maskable else (0,0,0,0));d=ImageDraw.Draw(im)
     if not maskable:d.rounded_rectangle([0,0,S-1,S-1],radius=int(S*.22),fill=BG)
-    k=0.72 if maskable else 0.9;o=(S-S*k)/2
-    P=lambda x,y:(o+x*S*k/100,o+y*S*k/100)
-    w=max(2,int(S*k*0.045))
-    def line(a,b,c=TEAL,ww=w):d.line([P(*a),P(*b)],fill=c,width=ww)
-    def dot(x,y,r,c=TEAL):cx,cy=P(x,y);rr=r*S*k/100;d.ellipse([cx-rr,cy-rr,cx+rr,cy+rr],fill=c)
-    # nerve ending
-    for b in [(8,46),(7,58),(10,69),(14,42)]:line((18,58),b,TEAL,int(w*.8))
-    line((18,58),(66,58))
-    line((44,58),(44,40));dot(44,32,10)
-    # fork
-    line((66,58),(78,40));line((78,40),(92,40));dot(92,40,5)
-    line((66,58),(78,76),COP);line((78,76),(92,76),COP);dot(92,76,5,COP)
-    dot(66,58,3.2);dot(18,58,3.2)
+    k=0.70 if maskable else 0.82;cell=S*k/G;off=(S-S*k)/2
+    for (x,y),col in px.items():
+        x0=off+x*cell;y0=off+(y+1)*cell;d.rectangle([round(x0),round(y0),round(x0+cell)-1,round(y0+cell)-1],fill=col)
     return im.resize((size,size),Image.LANCZOS)
 icon(192).save(os.path.join(out,"icon-192.png"));icon(512).save(os.path.join(out,"icon-512.png"))
 icon(180,True).convert("RGB").save(os.path.join(out,"icon-180.png"));icon(512,True).save(os.path.join(out,"icon-maskable-512.png"))

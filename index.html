@@ -344,21 +344,22 @@ nav.tabs button[aria-current=page]{color:var(--recall);background:transparent;bo
 .toast{border-radius:8px}
 .lightbox img,.cimg{border-radius:6px}
 
-/* pixel neuron progress */
-.spine.pix{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:10px}
-.spine.pix svg{flex:none;width:150px;height:auto;display:block;shape-rendering:crispEdges}
-.spine.pix .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+/* pixel spine progress */
+.spine.pix{display:flex;align-items:center;gap:16px;padding:10px 14px;border-radius:10px}
+.spine.pix svg{flex:none;width:46px;height:auto;display:block;shape-rendering:crispEdges}
+.spine.pix .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
 .spine.pix .cap{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin:0}
 .spine.pix .cap b{color:var(--fg);font-weight:600;font-size:14px}
-.pix .off{fill:color-mix(in srgb,var(--fg) 55%,var(--surface))}.pix .cell{fill:var(--recall)}.pix .nuc{fill:var(--surface)}
-.pix .my{fill:var(--line)}.pix .my.on{fill:color-mix(in srgb,var(--clinic) 45%,var(--surface))}
-.pix .node{fill:color-mix(in srgb,var(--fg) 55%,var(--surface))}.pix .node.on{fill:var(--recall)}
-.pix .bout{fill:var(--line)}.pix .bout.on{fill:var(--clinic)}
-.pix .spark{fill:#E9B949}
-.spine.full .pix .rel,.spine.pix.full .rel{animation:px-blink 1.2s steps(2) infinite}
-.spine.pix.full .rel:nth-of-type(2n){animation-delay:.6s}
+.spine.pix .segs{display:flex;gap:3px}.spine.pix .segs i{flex:1;height:6px;border-radius:1px;background:var(--line)}.spine.pix .segs i.on{background:var(--recall)}
+.pix .sac{fill:var(--clinic)}.pix .vb{fill:var(--line)}.pix .vb.on{fill:var(--recall)}
+.pix .tp{fill:color-mix(in srgb,var(--line) 70%,var(--surface))}.pix .tp.on{fill:color-mix(in srgb,var(--recall) 50%,var(--surface))}
+.pix .disc{fill:color-mix(in srgb,var(--clinic) 25%,var(--surface))}
+.pix .atl{fill:var(--clinic)}.pix .spark{fill:#E9B949}
+.pix .pop{animation:px-pop .5s steps(3)}
+@keyframes px-pop{from{opacity:.2}to{opacity:1}}
+.spine.pix.full .spark{animation:px-blink 1.2s steps(2) infinite}.spine.pix.full .spark:nth-of-type(2n){animation-delay:.6s}
 @keyframes px-blink{0%{opacity:1}50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.spine.pix .rel{animation:none}}
+@media (prefers-reduced-motion:reduce){.spine.pix .spark,.pix .pop{animation:none}}
 /* depth levels: pips + "mastered, now deeper" banner */
 .depth{display:inline-flex;align-items:center;gap:2px;margin-left:8px;vertical-align:1px}
 .depth i{width:9px;height:4px;border-radius:1px;background:var(--line)}
@@ -847,27 +848,28 @@ rating: incorrect = again, partial = hard, correct = good, correct and complete 
   if(answerGrade===g&&cur&&cur.id===f.id&&shown)renderStudy();
 }
 
-/* ---------- pixel neuron: today's progress, conducted node by node ---------- */
-// Five myelin segments light in turn (saltatory conduction); the terminals release when the day is done.
+/* ---------- pixel spine: today's progress, sacrum to C1 ---------- */
+// 12 pixel vertebrae (2 levels each) light from the bottom up; the stage names the level reached.
+const SPINE_LV=["S1","L5","L4","L3","L2","L1",...Array.from({length:12},(_,i)=>"T"+(12-i)),...Array.from({length:7},(_,i)=>"C"+(7-i))];
+let lastLit=-1;
 function renderSpine(done,left){
   const el=$("#spine");if(!el)return;
   if(!facts.size){el.hidden=true;return}el.hidden=false;
-  const total=done+left,f=total?done/total:0,full=total>0&&left===0,on=done>0;
-  const U=4;let r="";const px=(x,y,w,h,c)=>{r+=`<rect x="${x*U}" y="${y*U}" width="${w*U}" height="${h*U}" class="${c}"/>`};
-  const S=on?"cell":"off";
-  [[1,6],[2,7],[1,13],[2,12],[3,4],[3,15],[3,5],[3,14]].forEach(([x,y])=>px(x,y,1,1,S));
-  px(3,7,5,6,S);px(4,6,3,8,S);px(5,9,1,1,"nuc");
-  const N=5;let lit=0;
-  for(let k=0;k<N;k++){const x=9+k*4,L=on&&f>=(k+1)/(N+1);if(L)lit=k+1;
-    px(x,9,3,2,L?"my on":"my");px(x+3,9,1,2,L?"node on":"node");
-    if(L&&!full&&f<(k+2)/(N+1)){px(x+3,8,1,1,"spark");px(x+3,11,1,1,"spark")}}
-  px(28,8,1,4,full||f>=N/(N+1)?"node on":"node");
-  [[29,6],[30,9],[29,13]].forEach(([x,y])=>px(x,y,2,2,full?"bout on":"bout"));
-  if(full)[[31,5],[31,14],[27,5],[32,11],[32,7]].forEach(([x,y])=>px(x,y,1,1,"spark rel"));
-  const stage=!total?"At rest":full?"Released":!on?"Resting potential":lit?`Node ${lit} of ${N}`:"Depolarizing";
+  const total=done+left,f=total?done/total:0,full=total>0&&left===0;
+  const U=3,V=12;let r="";const px=(x,y,w,h,c)=>{r+=`<rect x="${x*U}" y="${y*U}" width="${w*U}" height="${h*U}" class="${c}"/>`};
+  // sacrum
+  px(5,40,8,1,"sac");px(6,41,6,1,"sac");px(7,42,4,1,"sac");px(8,43,2,1,"sac");
+  const lit=done?Math.floor(f*V+1e-9):0;
+  for(let i=0;i<V;i++){const y=37-i*3,w=i<3?8:i<9?6:4,x=9-w/2,on=i<lit,nw=on&&i===lit-1&&lastLit>=0&&lit!==lastLit;
+    px(x,y,w,2,"vb"+(on?" on":"")+(nw?" pop":""));px(x-1,y,1,1,"tp"+(on?" on":""));px(x+w,y,1,1,"tp"+(on?" on":""));
+    px(x+1,y+2,w-2,1,"disc")}
+  if(full){px(7,0,4,1,"atl");px(6,1,1,1,"atl");px(11,1,1,1,"atl");[[2,2],[15,4],[3,8],[14,10]].forEach(([a,b])=>px(a,b,1,1,"spark"))}
+  lastLit=lit;
+  const lv=Math.min(24,Math.round(f*24)),stage=!total?"At rest":full?"C1 · top of the spine":done===0?"At the sacrum":"Climbing · "+SPINE_LV[lv];
   el.className="spine pix"+(full?" full":"");
   el.setAttribute("aria-label",`Today's progress: ${done} of ${total} cards. ${stage}.`);
-  el.innerHTML=`<svg viewBox="0 0 ${34*U} ${20*U}" aria-hidden="true">${r}</svg><div class="info"><div class="cap"><b>${esc(stage)}</b><span>${done} of ${total}</span></div><div class="cap"><span>${full?"Done for today. Come back tomorrow.":total?(left===1?"1 card to go":left+" cards to go"):"No cards due right now"}</span></div></div>`;
+  const n=Math.min(Math.max(total,1),12),seg=total?Math.round(f*n):0;
+  el.innerHTML=`<svg viewBox="0 0 ${18*U} ${44*U}" aria-hidden="true">${r}</svg><div class="info"><div class="cap"><b>${esc(stage)}</b><span>${done} of ${total}</span></div><div class="segs">${Array.from({length:n},(_,i)=>`<i class="${i<seg?"on":""}"></i>`).join("")}</div><div class="cap"><span>${full?"Done for today. Come back tomorrow.":total?(left===1?"1 card to go":left+" cards to go"):"No cards due right now"}</span></div></div>`;
 }
 
 /* ---------- study view ---------- */
