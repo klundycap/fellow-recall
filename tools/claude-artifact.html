@@ -334,8 +334,8 @@ nav.tabs button[aria-current=page]{color:var(--recall);background:transparent;bo
 .lightbox img,.cimg{border-radius:6px}
 
 /* pixel spine progress */
-.spine.pix{display:flex;align-items:center;gap:16px;padding:10px 14px;border-radius:10px}
-.spine.pix svg{flex:none;width:64px;height:auto;display:block;shape-rendering:crispEdges}
+.spine.pix{display:flex;justify-content:center;padding:8px 14px;border-radius:10px}
+.spine.pix svg{flex:none;height:96px;width:auto;max-width:100%;display:block;shape-rendering:crispEdges}
 .spine.pix .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
 .spine.pix .cap{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin:0}
 .spine.pix .cap b{color:var(--fg);font-weight:600;font-size:14px}
@@ -850,7 +850,7 @@ function spineSprite(lit,full){
     px(22-w/2,y,w,h,"vb"+o+(nw?" pop":""));px(21,y+h-1,2,1,"sp"+o);
     if(kind!=="C"||y<14)px(22-w/2+1,y+h,w-2,1,"disc")});
   if(full){px(16,0,12,1,"occ");both(15,1,1,1,"occ");[[4,4],[38,7],[6,13],[37,16]].forEach(([a,b])=>px(a,b,1,1,"spark"))}
-  return `<svg viewBox="0 0 ${M*U} ${86*U}" aria-hidden="true">${r}</svg>`;
+  return `<svg viewBox="0 0 ${86*U} ${M*U}" aria-hidden="true"><g transform="translate(${86*U} 0) rotate(90)">${r}</g></svg>`;
 }
 function renderSpine(done,left){
   const el=$("#spine");if(!el)return;
@@ -858,11 +858,10 @@ function renderSpine(done,left){
   const total=done+left,f=total?done/total:0,full=total>0&&left===0;
   const lit=done?Math.min(24,Math.floor(f*24+1e-9)):0;
   const svg=spineSprite(lit,full);lastLit=lit;
-  const stage=!total?"At rest":full?"C1 · top of the spine":!lit?"At the sacrum":"Climbing · "+SPINE_LV[lit-1];
+  const stage=!total?"nothing due":full?"done, up to C1":!lit?"at the sacrum":"up to "+SPINE_LV[lit-1];
   el.className="spine pix"+(full?" full":"");
-  el.setAttribute("aria-label",`Today's progress: ${done} of ${total} cards. ${stage}.`);
-  const n=Math.min(Math.max(total,1),12),seg=total?Math.round(f*n):0;
-  el.innerHTML=`${svg}<div class="info"><div class="cap"><b>${esc(stage)}</b><span>${done} of ${total}</span></div><div class="segs">${Array.from({length:n},(_,i)=>`<i class="${i<seg?"on":""}"></i>`).join("")}</div><div class="cap"><span>${full?"Done for today. Come back tomorrow.":total?(left===1?"1 card to go":left+" cards to go"):"No cards due right now"}</span></div></div>`;
+  el.setAttribute("aria-label",`Today's progress: ${done} of ${total} cards, ${stage}.`);
+  el.innerHTML=svg;
 }
 
 /* ---------- study view ---------- */
