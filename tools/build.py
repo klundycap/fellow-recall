@@ -13,8 +13,8 @@ head='''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F4F5F6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F1215" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F1E7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1714" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Pain medicine flashcards with recall and clinic faces.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -55,7 +55,7 @@ s+='\n</body>\n</html>\n'
 open(os.path.join(out,"index.html"),"w").write(s)
 # shim.js and anthropic-sdk.js live at the repo root and are edited there
 json.dump({"name":"Fellow Recall","short_name":"Recall","description":"Pain medicine flashcards with recall and clinic faces.",
- "start_url":"./","scope":"./","share_target":{"action":"./","method":"GET","params":{"title":"title","text":"text","url":"url"}},"display":"standalone","orientation":"portrait","background_color":"#F4F5F6","theme_color":"#14181F",
+ "start_url":"./","scope":"./","share_target":{"action":"./","method":"GET","params":{"title":"title","text":"text","url":"url"}},"display":"standalone","orientation":"portrait","background_color":"#F6F1E7","theme_color":"#2A2622",
  "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},
           {"src":"icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},open(os.path.join(out,"manifest.webmanifest"),"w"),indent=1)
 open(os.path.join(out,"sw.js"),"w").write('''const CACHE="fellow-recall-v%s";
