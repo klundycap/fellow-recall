@@ -537,7 +537,7 @@ nav.tabs button[aria-current=page]{color:var(--recall);background:transparent;bo
       <div class="kv modelrow" hidden><label for="writeModel">Model for Distill, Review, clinic faces and sorting</label><select id="writeModel" style="width:auto"><option value="claude-haiku-5-5">Claude Haiku 5.5 (cheaper)</option><option value="claude-opus-5-5">Claude Opus 5.5</option></select></div>
       <div class="kv modelrow" hidden><label for="reviewSearch">Search PubMed when reviewing a card</label><input type="checkbox" id="reviewSearch"></div>
       <div class="kv" id="quickModelRow" hidden><label for="quickModel">Model for scenarios and grading</label><select id="quickModel" style="width:auto"><option value="claude-haiku-5-5">Claude Haiku 5.5 (cheaper)</option><option value="claude-opus-5-5">Claude Opus 5.5</option></select></div>
-      <div class="kv"><label for="faceMode">Faces to study</label><select id="faceMode" style="width:auto"><option value="alt">Alternate both</option><option value="clinic">Clinic first</option><option value="recall">Recall only</option></select></div>
+      <div class="kv"><label for="faceMode">Case scenarios</label><select id="faceMode" style="width:auto"><option value="recall">Off: plain facts only</option><option value="alt">On: alternate with plain facts</option><option value="clinic">On: scenario first</option></select></div>
       <div class="row"><button class="ghost" type="button" id="exportBtn">Download backup</button><button class="ghost" type="button" id="starterBtn">Add 6 starter cards</button></div>
       <p class="status" id="settingsStatus"></p>
     </div>
@@ -610,7 +610,7 @@ const CHUNK_BYTES=150000;
 let facts=new Map();        // id -> fact
 let chunkOf=new Map();      // id -> chunk index
 let chunks=[];              // [{ids:Set}]
-let meta={settings:{newPerDay:20,faceMode:"alt",cardLength:"short",focus:"",varyStems:true,freeRecall:"clinic",quickModel:"claude-haiku-5-5",askModel:"claude-haiku-5-5",writeModel:"claude-haiku-5-5",reviewSearch:true,deepen:true,deepenAt:21,rewordDefault:true,autoCheck:true,suggestN:3,suggestMode:"inline"},newLog:{day:0,count:0},chunkCount:0};
+let meta={settings:{newPerDay:20,faceMode:"recall",coldFacts:true,cardLength:"short",focus:"",varyStems:true,freeRecall:"clinic",quickModel:"claude-haiku-5-5",askModel:"claude-haiku-5-5",writeModel:"claude-haiku-5-5",reviewSearch:true,deepen:true,deepenAt:21,rewordDefault:true,autoCheck:true,suggestN:3,suggestMode:"inline"},newLog:{day:0,count:0},chunkCount:0};
 let db=null,me=null,mode="local";
 const dirty=new Set();let metaDirty=false;let saveT=null;
 
@@ -654,6 +654,8 @@ const base=()=>"data/users/"+me;
 function loadFromList(list,m){
   facts=new Map();chunkOf=new Map();chunks=[];
   if(m)meta=Object.assign(meta,m,{settings:Object.assign({},meta.settings,m.settings||{})});
+  // 2026-12-21: case scenarios now default off; switch older saved settings once
+  if(m&&!(m.settings&&m.settings.coldFacts)){meta.settings.faceMode="recall";meta.settings.coldFacts=true;metaDirty=true}
   list.forEach(f=>{if(f&&f.id&&f.recall){facts.set(f.id,f)}});
 }
 async function boot(){
@@ -1965,7 +1967,7 @@ $("#suggestMode").onchange=e=>{meta.settings.suggestMode=e.target.value;touchMet
 $("#rewordDef").onchange=e=>{meta.settings.rewordDefault=e.target.checked;variants.clear();touchMeta();toast(e.target.checked?"Cards are reworded unless you turn it off on a card":"Cards keep their wording unless you turn rewording on for a card")};
 $("#deepenOn").onchange=e=>{meta.settings.deepen=e.target.checked;touchMeta();toast("Saved")};
 $("#deepenAt").onchange=e=>{meta.settings.deepenAt=+e.target.value||21;touchMeta();toast("Saved")};
-$("#faceMode").onchange=e=>{meta.settings.faceMode=e.target.value;touchMeta();if(cur){face=pickFace(cur);renderStudy()}};
+$("#faceMode").onchange=e=>{meta.settings.faceMode=e.target.value;meta.settings.coldFacts=true;touchMeta();if(cur){face=pickFace(cur);renderStudy()}};
 $("#exportBtn").onclick=async()=>{
   const st=$("#settingsStatus");st.className="status";
   const images={};for(const f of facts.values())for(const id of [f.img&&f.img.q,f.img&&f.img.a])if(id){const d=await getImg(id);if(d)images[id]=d}
