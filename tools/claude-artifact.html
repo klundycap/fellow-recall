@@ -1,7 +1,7 @@
 <title>Fellow Recall</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 /* Layout: single phone column, card-centric study surface, fixed bottom tab bar, bottom sheets for editing */
 :root{
@@ -394,6 +394,70 @@ nav.tabs button[aria-current=page]{color:var(--recall);background:transparent;bo
 .shpick{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}
 .shpick label{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:14px}
 .ritem .row{flex-wrap:wrap}.ritem .row .primary{flex:1 1 auto}
+/* ===== Index card theme (2026-12-21): warm paper, serif questions, ink and terracotta ===== */
+:root{
+  --bg:#F6F1E7; --surface:#FFFDF8; --surface-2:#F1EADD; --line:#E4DACB;
+  --fg:#2A2622; --muted:#7D7264;
+  --recall:#B5562F; --recall-soft:#F5E6DA; --c-recall:#B5562F;
+  --clinic:#3F6E6A; --clinic-soft:#E5EEEC; --c-clinic:#3F6E6A;
+  --again:#B23A2B; --hard:#9A6B17; --good:#2A2622; --easy:#4E7A45;
+  --pink:#B5562F; --teal:#3F6E6A; --sun:#9A6B17;
+  --ink:#2A2622; --on-ink:#FFFDF8;
+  --on-accent:#FFFDF8; --scrim:rgba(42,38,34,.42);
+  --shadow:0 1px 0 #E4DACB,0 3px 0 #EFE7DA;
+  --f-display:"Source Serif 4",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1A1714; --surface:#24201C; --surface-2:#2C2722; --line:#3B342D;
+  --fg:#EEE5D7; --muted:#A69886;
+  --recall:#E0895E; --recall-soft:#3A2A21; --c-recall:#E0895E;
+  --clinic:#8DBDB6; --clinic-soft:#22302E; --c-clinic:#8DBDB6;
+  --again:#E57A6C; --hard:#D6A955; --good:#EEE5D7; --easy:#9BC28F;
+  --ink:#EEE5D7; --on-ink:#1A1714; --on-accent:#1A1714;
+  --shadow:0 1px 0 #2E2924,0 3px 0 #221E1A}}
+:root[data-theme="dark"]{
+  --bg:#1A1714; --surface:#24201C; --surface-2:#2C2722; --line:#3B342D;
+  --fg:#EEE5D7; --muted:#A69886;
+  --recall:#E0895E; --recall-soft:#3A2A21; --c-recall:#E0895E;
+  --clinic:#8DBDB6; --clinic-soft:#22302E; --c-clinic:#8DBDB6;
+  --again:#E57A6C; --hard:#D6A955; --good:#EEE5D7; --easy:#9BC28F;
+  --ink:#EEE5D7; --on-ink:#1A1714; --on-accent:#1A1714;
+  --shadow:0 1px 0 #2E2924,0 3px 0 #221E1A}
+h1{font-family:var(--f-display);font-weight:600;font-size:27px;letter-spacing:-.01em}
+h2{font-family:var(--f-display);font-weight:600;font-size:18.5px;letter-spacing:0}
+.empty .big{font-family:var(--f-display);font-weight:600}
+.card{border-radius:6px;box-shadow:var(--shadow)}
+.card .band,.card.recall .band,.card.clinic .band{display:none}
+.card-in{padding:22px 20px 22px}
+.q{font-family:var(--f-display);font-weight:500;font-size:21.5px;line-height:1.32;letter-spacing:0}
+.ans{border-top:1px dashed color-mix(in srgb,var(--muted) 45%,var(--line))}
+.ans p:first-child{font-family:var(--f-display);font-weight:600;font-size:21px;line-height:1.3}
+.chip,.chip.recall{background:none;padding:0;border-radius:0;color:var(--recall);font-size:11px;letter-spacing:.09em}
+.chip.clinic{background:none;color:var(--clinic)}
+.chip .dot{display:none}
+.stem{border-radius:4px;border-left:2px solid var(--clinic);font-size:14px}
+.reveal,.primary{background:var(--ink);color:var(--on-ink);border-radius:6px}
+.rate{gap:8px}
+.rate button{background:var(--surface);border:1px solid var(--line);border-bottom-width:1px;border-radius:6px;padding:10px 4px}
+.rate .good span:first-child,.rate .hard span:first-child,.rate .easy span:first-child{color:var(--fg)}
+.rate .again,.rate .hard,.rate .easy{border-color:var(--line)}
+.rate .good{background:var(--ink);border-color:var(--ink)}
+.rate .good span:first-child{color:var(--on-ink)}
+.rate .good span:last-child{color:color-mix(in srgb,var(--on-ink) 70%,transparent)}
+.panel,.summary,.draft,.ev,.chartcard,.review,.checkbox,.sug,.rule,.grp,.item,.ritem,.stats .stat,.tiles .stat{border-radius:6px}
+.ghost,.gear,.areas button,.srcchips button,.suggest button,.seg{border-radius:6px}
+.seg button{border-radius:4px}
+textarea,input[type=text],input[type=number],input[type=search],input[type=password],select{border-radius:6px;background:var(--surface)}
+.areas button[aria-pressed=true],.srcchips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.spine.bar{height:4px;border-radius:2px}.spine.bar i{border-radius:2px}
+.sheet{border-radius:10px 10px 0 0;background:var(--bg)}
+nav.tabs{background:color-mix(in srgb,var(--bg) 94%,transparent)}
+nav.tabs svg{stroke-width:1.6}
+nav.tabs svg .f{fill:transparent;transition:fill .15s}
+nav.tabs button[aria-current=page]{color:var(--recall);box-shadow:none}
+nav.tabs button[aria-current=page] svg .f{fill:currentColor;fill-opacity:.18}
+nav.tabs button[aria-current=page]::after{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;margin-top:1px}
+nav.tabs button{gap:2px}
 </style>
 
 <div class="app">
@@ -545,12 +609,12 @@ nav.tabs button[aria-current=page]{color:var(--recall);background:transparent;bo
 </div>
 
 <nav class="tabs" aria-label="Sections"><div class="in">
-  <button type="button" data-v="study" aria-current="page"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="13" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/></svg>Study</button>
-  <button type="button" data-v="ask"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>Ask</button>
-  <button type="button" data-v="distill"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h4"/></svg>Distill</button>
-  <button type="button" data-v="read"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></svg>Reading</button>
-  <button type="button" data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Stats</button>
-  <button type="button" data-v="deck"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Deck</button>
+  <button type="button" data-v="study" aria-current="page"><svg viewBox="0 0 24 24"><path d="M6.5 4H19.5A1.5 1.5 0 0 1 21 5.5V15"/><rect class="f" x="3" y="7" width="15" height="13" rx="1.5"/><path d="M6.5 11.5h8M6.5 15h5"/></svg>Study</button>
+  <button type="button" data-v="ask"><svg viewBox="0 0 24 24"><path class="f" d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10.5L6 20v-4h-.5A1.5 1.5 0 0 1 4 14.5v-9A1.5 1.5 0 0 1 5.5 4z"/><path d="M10 8.3a2.1 2.1 0 1 1 2.9 1.9c-.5.25-.9.6-.9 1.2v.3M12 13.6v.1"/></svg>Ask</button>
+  <button type="button" data-v="distill"><svg viewBox="0 0 24 24"><path class="f" d="M3.5 4h17l-6.5 7v4.5l-4 1.8V11z"/><path d="M12 18.6c.75.85 1.25 1.5 1.25 2.1a1.25 1.25 0 0 1-2.5 0c0-.6.5-1.25 1.25-2.1z"/></svg>Distill</button>
+  <button type="button" data-v="read"><svg viewBox="0 0 24 24"><path class="f" d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13M15.5 5.4v5.1l1.5-1.1 1.5 1.1V5.1"/></svg>Reading</button>
+  <button type="button" data-v="stats"><svg viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><rect class="f" x="5" y="12" width="3.4" height="8.5" rx=".8"/><rect class="f" x="10.3" y="5.5" width="3.4" height="15" rx=".8"/><rect class="f" x="15.6" y="9" width="3.4" height="11.5" rx=".8"/></svg>Stats</button>
+  <button type="button" data-v="deck"><svg viewBox="0 0 24 24"><path d="M6 10V7.5h12V10M8 7.5V5h8v2.5"/><path class="f" d="M3.5 10h17v8.5A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M10 14h4"/></svg>Deck</button>
 </div></nav>
 
 <div id="sheetRoot"></div>
